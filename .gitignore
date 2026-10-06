@@ -1,0 +1,31 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+/playwright-report
+/test-results
+
+# next.js
+/.next/
+/out/
+/build
+
+# local environment
+.env*
+!.env.example
+
+# deployment
+.vercel
+
+# tooling
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+*.log
+
+# local agent metadata
+.commandcode/

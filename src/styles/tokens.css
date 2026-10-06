@@ -1,0 +1,57 @@
+/*
+ * Lifafa design tokens.
+ * Values taken from the supplied Stitch `DESIGN.md` front matter and the actual
+ * prototype markup, which use the cooler lavender-white surface set rather than
+ * the warmer ivory described in the DESIGN.md prose.
+ */
+:root {
+  --surface: #fbf8ff;
+  --surface-low: #f5f2fb;
+  --surface-container: #efecf5;
+  --surface-high: #eae7ef;
+  --surface-highest: #e4e1ea;
+  --surface-white: #ffffff;
+  --surface-warm: #faf8f5;
+
+  --ink: #1b1b21;
+  --ink-strong: #1c1b1f;
+  --ink-muted: #4f4447;
+  --ink-subtle: #79747e;
+
+  --border: #e7e0dc;
+  --border-light: #f0ebe6;
+  --border-strong: #d3c2c6;
+  --outline: #817477;
+
+  --plum: #4a2835;
+  --plum-dark: #321320;
+  --plum-deep: #381c26;
+  --plum-soft: #ffd9e4;
+  --plum-fixed: #ffd9e4;
+  --on-plum-fixed: #2f121e;
+
+  --teal: #2b6862;
+  --teal-soft: #e6f0ee;
+  --teal-container: #aeebe3;
+  --teal-fixed: #b1eee6;
+  --on-teal-fixed: #00201d;
+
+  --leaf-fixed: #c0eec6;
+  --on-leaf-fixed: #00210c;
+
+  --sage: #2e694d;
+  --sage-soft: #e8f3ed;
+
+  --error: #ba1a1a;
+  --error-soft: #ffdad6;
+
+  --warning: #9e5a3f;
+  --warning-soft: #faeee8;
+  --amber: #b46e1b;
+  --amber-soft: #fef6eb;
+
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
+  --shadow-1: 0 4px 20px -2px rgb(42 30 36 / 6%);
+  --shadow-2: 0 12px 32px -4px rgb(42 30 36 / 8%), 0 2px 6px -1px rgb(42 30 36 / 3%);
+}

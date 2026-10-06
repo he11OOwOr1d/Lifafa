@@ -1,0 +1,10 @@
+.commandcode/
+docs/
+Lifafa_Auth/
+Lifafa_Dashboard/
+Lifafa_Landing_page/
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/

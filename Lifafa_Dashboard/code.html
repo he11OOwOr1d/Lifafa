@@ -1,0 +1,2242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lifafa — Authenticated Wedding Dashboard</title>
+    <!-- Google Fonts: Newsreader (Editorial Serif) & Plus Jakarta Sans / Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                aubergine: '#4a2835',
+                'aubergine-dark': '#381c26',
+                'aubergine-light': '#633948',
+                surface: '#fbf8ff',
+                paper: '#f9f6f0',
+                'paper-low': '#f4efe6',
+                'paper-card': '#ffffff',
+                ink: '#1c1b1f',
+                'ink-muted': '#49454f',
+                'ink-subtle': '#79747e',
+                border: '#e7e0dc',
+                'border-subtle': '#f0ebe6',
+                sage: '#2e694d',
+                'sage-light': '#e8f3ed',
+                'sage-border': '#c2dfd1',
+                copper: '#9e5a3f',
+                'copper-light': '#faeee8',
+                amber: '#b46e1b',
+                'amber-light': '#fef6eb',
+                'amber-border': '#fae2be',
+                error: '#ba1a1a',
+                'error-light': '#ffdad6',
+                'error-border': '#ffb4ab',
+              },
+            },
+            fontFamily: {
+              serif: ['Newsreader', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      /* Focus indicators & accessibility */
+      :focus-visible {
+        outline: 2px solid #4a2835 !important;
+        outline-offset: 2px !important;
+      }
+      .custom-scroll::-webkit-scrollbar {
+        height: 6px;
+        width: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background-color: #d8d0c8;
+        border-radius: 9999px;
+      }
+      .badge-ring {
+        box-shadow: 0 0 0 1px inset currentColor;
+      }
+      /* Smooth transition presets */
+      .view-transition {
+        transition:
+          opacity 0.2s ease-in-out,
+          transform 0.2s ease-in-out;
+      }
+    </style>
+  </head>
+  <body
+    class="flex min-h-screen flex-col bg-[#fbf8ff] font-sans text-[#1c1b1f] antialiased selection:bg-[#4a2835] selection:text-white"
+  >
+    <!-- ========================================== -->
+    <!-- TOP SIMULATION & STATE CONTROLS BAR       -->
+    <!-- ========================================== -->
+    <aside
+      aria-label="Interactive State & Role Simulation"
+      class="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 border-b border-[#4a2835] bg-[#381c26] px-4 py-2 text-xs text-white shadow-md"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#fbf8ff] text-[10px] font-bold text-[#4a2835]"
+          >⚙</span
+        >
+        <span class="text-[11px] font-semibold tracking-wide text-[#f4efe6] uppercase"
+          >Simulation Deck:</span
+        >
+        <span class="hidden text-neutral-300 md:inline">Switch views, roles, or edge states:</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Role Toggle -->
+        <div class="flex items-center rounded-md border border-[#522d3b] bg-[#29141b] p-0.5">
+          <button
+            id="btnRoleAdmin"
+            onclick="setRole('admin')"
+            class="rounded bg-[#fbf8ff] px-2.5 py-1 text-[11px] font-medium text-[#381c26] transition"
+            title="Priya Sharma (Admin) with full wedding management"
+          >
+            Role: Admin (Priya)
+          </button>
+          <button
+            id="btnRoleOrganiser"
+            onclick="setRole('organiser')"
+            class="rounded px-2.5 py-1 text-[11px] font-medium text-neutral-300 transition hover:text-white"
+            title="Neha Sharma (Organiser) with restricted team/archive settings"
+          >
+            Role: Organiser (Neha)
+          </button>
+        </div>
+
+        <!-- State Switches -->
+        <div class="flex items-center rounded-md border border-[#522d3b] bg-[#29141b] p-0.5">
+          <button
+            onclick="setState('active')"
+            id="btnStateActive"
+            class="rounded bg-[#4a2835] px-2.5 py-1 text-[11px] font-medium text-white"
+          >
+            Active Plan
+          </button>
+          <button
+            onclick="setState('empty')"
+            id="btnStateEmpty"
+            class="rounded px-2.5 py-1 text-[11px] font-medium text-neutral-300 hover:text-white"
+          >
+            Early Setup
+          </button>
+          <button
+            onclick="setState('archived')"
+            id="btnStateArchived"
+            class="rounded px-2.5 py-1 text-[11px] font-medium text-neutral-300 hover:text-white"
+          >
+            Archived
+          </button>
+          <button
+            onclick="setState('deletion')"
+            id="btnStateDeletion"
+            class="rounded px-2.5 py-1 text-[11px] font-medium text-neutral-300 hover:text-white"
+          >
+            Pending Deletion
+          </button>
+          <button
+            onclick="setState('error')"
+            id="btnStateError"
+            class="rounded px-2.5 py-1 text-[11px] font-medium text-neutral-300 hover:text-white"
+          >
+            Stale / Error
+          </button>
+        </div>
+
+        <!-- Quick Accessibility Toggles -->
+        <button
+          onclick="toggleDensity()"
+          id="btnDensity"
+          class="rounded border border-[#522d3b] bg-[#29141b] px-2.5 py-1 text-[11px] text-neutral-200 transition hover:bg-[#4a2835]"
+          title="Toggle comfortable text size for elder accessibility"
+        >
+          Aa Text: Regular
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- EMERGENCY / LIFECYCLE BANNERS (DYNAMIC)    -->
+    <!-- ========================================== -->
+
+    <!-- Banner 1: Deletion Pending -->
+    <div
+      id="bannerDeletion"
+      class="hidden border-b border-[#fae2be] bg-[#fef6eb] px-4 py-3 text-[#78460e] sm:px-6"
+    >
+      <div
+        class="mx-auto flex max-w-7xl flex-col justify-between gap-3 sm:flex-row sm:items-center"
+      >
+        <div class="flex items-center gap-2.5">
+          <svg
+            class="h-5 w-5 flex-shrink-0 text-[#b46e1b]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+          <p class="text-sm font-medium">
+            <strong class="font-semibold">Notice:</strong> This wedding is scheduled for deletion on
+            <span class="font-semibold underline decoration-neutral-400">18 March 2027</span>.
+          </p>
+        </div>
+        <div class="flex items-center gap-2" id="deletionActionsAdmin">
+          <button
+            onclick="alert('Deletion cancelled successfully.')"
+            class="rounded bg-[#b46e1b] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#8c5211]"
+          >
+            Cancel deletion
+          </button>
+          <button
+            onclick="
+              alert(
+                'Deletion details: Requested by Priya Sharma on 18 Feb 2027. All family invitations and RSVP databases will be purged.',
+              )
+            "
+            class="rounded border border-[#fae2be] bg-white px-3 py-1.5 text-xs font-medium text-[#78460e] transition hover:bg-[#fbf8ff]"
+          >
+            Review deletion details
+          </button>
+        </div>
+        <div id="deletionNoticeOrganiser" class="hidden text-xs text-[#78460e] italic">
+          (Only wedding Admins can cancel deletion or alter lifecycle settings)
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner 2: Archived State -->
+    <div
+      id="bannerArchived"
+      class="hidden border-b border-[#c2dfd1] bg-[#f0f5ef] px-4 py-3 text-[#214f38] sm:px-6"
+    >
+      <div
+        class="mx-auto flex max-w-7xl flex-col justify-between gap-3 sm:flex-row sm:items-center"
+      >
+        <div class="flex items-start gap-2.5 sm:items-center">
+          <span
+            class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#2e694d] text-xs font-bold text-white"
+            >✓</span
+          >
+          <div>
+            <p class="text-sm font-semibold">This wedding is archived.</p>
+            <p class="text-xs text-[#356149]">
+              Planning and RSVP changes are closed. Invitations and published albums remain
+              available as view-only memories.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btnExportData"
+            onclick="
+              alert(
+                'Exporting complete wedding ledger, RSVP roster, and contact history as CSV archive.',
+              )
+            "
+            class="rounded border border-[#c2dfd1] bg-white px-3 py-1.5 text-xs font-medium text-[#214f38] shadow-sm transition hover:bg-[#e8f3ed]"
+          >
+            Export wedding archive
+          </button>
+          <button
+            id="btnArchiveSettings"
+            onclick="
+              alert(
+                'Reviewing archive parameters. Only wedding Admins may reactivate this celebration.',
+              )
+            "
+            class="rounded bg-[#2e694d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#23503b]"
+          >
+            Review archive settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner 3: Conflict / Stale Data Error -->
+    <div
+      id="bannerStale"
+      class="hidden border-b border-[#ffb4ab] bg-[#ffdad6] px-4 py-3 text-[#ba1a1a] sm:px-6"
+    >
+      <div
+        class="mx-auto flex max-w-7xl flex-col justify-between gap-3 sm:flex-row sm:items-center"
+      >
+        <div class="flex items-center gap-2.5">
+          <svg
+            class="h-5 w-5 flex-shrink-0 text-[#ba1a1a]"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <p class="text-sm">
+            <strong class="font-semibold">Sync Conflict:</strong> This information changed after you
+            opened it. Review the latest version before saving again.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            onclick="setState('active')"
+            class="rounded bg-[#ba1a1a] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#93000a]"
+          >
+            Refresh &amp; Load Latest
+          </button>
+          <button
+            onclick="document.getElementById('bannerStale').classList.add('hidden')"
+            class="rounded border border-[#ffb4ab] bg-white px-3 py-1.5 text-xs font-medium text-[#ba1a1a] transition hover:bg-neutral-50"
+          >
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APP CHROME: SIDEBAR + CONTENT         -->
+    <!-- ========================================== -->
+    <div class="flex flex-1 flex-col overflow-hidden bg-[#fbf8ff] md:flex-row">
+      <!-- LEFT PERSISTENT SIDEBAR NAVIGATION -->
+      <aside
+        id="mainSidebar"
+        class="z-40 flex w-full flex-shrink-0 flex-col border-r border-[#e7e0dc] bg-white transition-all duration-200 md:w-64"
+      >
+        <!-- Brand & Workspace Selector -->
+        <div class="flex items-center justify-between border-b border-[#f0ebe6] p-5">
+          <div class="flex items-center gap-3">
+            <!-- Geometric Envelope Logo -->
+            <div
+              class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#4a2835] text-white shadow-sm"
+            >
+              <svg
+                class="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" />
+                <path d="M2 7l10 7 10-7" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="14" r="1.5" fill="#fbf8ff" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-serif text-lg font-semibold tracking-wide text-[#4a2835]"
+                  >Lifafa</span
+                >
+                <span
+                  class="rounded bg-[#faeee8] px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-[#9e5a3f] uppercase"
+                  >Atelier</span
+                >
+              </div>
+              <p class="max-w-[130px] truncate text-xs text-[#79747e]">Wedding Workspace</p>
+            </div>
+          </div>
+
+          <!-- Sidebar Collapse toggle (accessible) -->
+          <button
+            onclick="toggleSidebarCollapse()"
+            class="hidden rounded-md p-1.5 text-[#79747e] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f] md:flex"
+            title="Collapse sidebar"
+            aria-label="Toggle navigation width"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Current Wedding Context Card -->
+        <div
+          class="mx-3 my-3 rounded-lg border border-[#e7e0dc] bg-[#f9f6f0] px-4 py-3 transition hover:border-[#d6cdc5]"
+        >
+          <div class="mb-1 flex items-center justify-between">
+            <span class="text-[10px] font-semibold tracking-wider text-[#9e5a3f] uppercase"
+              >Active Celebration</span
+            >
+            <span
+              class="inline-flex items-center rounded border border-[#c2dfd1] bg-[#e8f3ed] px-1.5 py-0.5 text-[10px] font-medium text-[#2e694d]"
+            >
+              Active
+            </span>
+          </div>
+          <h2 class="truncate font-serif text-base font-semibold text-[#1c1b1f]">
+            Priya &amp; Arjun
+          </h2>
+          <div class="mt-0.5 flex items-center gap-1.5 text-xs text-[#79747e]">
+            <svg
+              class="h-3.5 w-3.5 flex-shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+            <span class="truncate">Jaipur · 14–16 Feb 2027</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav
+          class="custom-scroll flex-1 space-y-1 overflow-y-auto px-3 py-2"
+          aria-label="Wedding sections"
+        >
+          <!-- Dashboard (Active) -->
+          <a
+            href="#dashboard"
+            class="flex items-center justify-between rounded-lg bg-[#4a2835] px-3 py-2.5 text-sm font-medium text-white shadow-sm transition"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                />
+              </svg>
+              <span class="sidebar-label">Dashboard</span>
+            </div>
+            <span class="h-2 w-2 rounded-full bg-amber-400" title="3 items need attention"></span>
+          </a>
+
+          <!-- Events -->
+          <a
+            href="#events"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
+              <span class="sidebar-label">Events</span>
+            </div>
+            <span class="font-sans text-xs font-normal text-[#79747e]">4 rituals</span>
+          </a>
+
+          <!-- Tasks -->
+          <a
+            href="#tasks"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                />
+              </svg>
+              <span class="sidebar-label">Tasks</span>
+            </div>
+            <span
+              class="inline-flex items-center rounded-full bg-[#ffdad6] px-1.5 py-0.5 text-[10px] font-semibold text-[#ba1a1a]"
+            >
+              1 overdue
+            </span>
+          </a>
+
+          <!-- Budget -->
+          <a
+            href="#budget"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span class="sidebar-label">Budget</span>
+            </div>
+            <span class="font-sans text-xs font-normal text-[#79747e]">₹18 Lakh</span>
+          </a>
+
+          <!-- Families & RSVP -->
+          <a
+            href="#families"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                />
+              </svg>
+              <span class="sidebar-label">Families &amp; RSVP</span>
+            </div>
+            <span class="text-xs font-semibold text-[#2e694d]">142 families</span>
+          </a>
+
+          <!-- Invitation (Digital Pass) -->
+          <a
+            href="#invitation"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+              <span class="sidebar-label">Invitation</span>
+            </div>
+            <span class="text-[11px] text-[#79747e]">Published</span>
+          </a>
+
+          <!-- Photos & Albums -->
+          <a
+            href="#photos"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+          >
+            <div class="flex items-center gap-3">
+              <svg
+                class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
+              <span class="sidebar-label">Photos</span>
+            </div>
+            <span class="font-sans text-xs font-normal text-[#79747e]">284</span>
+          </a>
+
+          <!-- Settings (Only for Admin) -->
+          <div id="navSettingsContainer">
+            <a
+              href="#settings"
+              class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#49454f] transition hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+            >
+              <div class="flex items-center gap-3">
+                <svg
+                  class="h-4 w-4 flex-shrink-0 text-[#79747e]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                <span class="sidebar-label">Settings &amp; Team</span>
+              </div>
+            </a>
+          </div>
+        </nav>
+
+        <!-- User Menu & Identity Footer -->
+        <div class="border-t border-[#f0ebe6] bg-[#fbf8ff] p-3">
+          <div
+            class="flex cursor-pointer items-center justify-between rounded-lg p-2 transition hover:bg-white"
+          >
+            <div class="flex min-w-0 items-center gap-2.5">
+              <!-- User Monogram Avatar -->
+              <div
+                id="userAvatar"
+                class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-[#e7e0dc] bg-[#faeee8] font-serif text-xs font-semibold text-[#9e5a3f]"
+              >
+                PS
+              </div>
+              <div class="min-w-0">
+                <p id="userNameDisplay" class="truncate text-xs font-semibold text-[#1c1b1f]">
+                  Priya Sharma
+                </p>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    id="userRoleBadge"
+                    class="py-0.2 rounded bg-[#f4efe6] px-1.5 text-[10px] font-medium text-[#4a2835]"
+                  >
+                    Admin
+                  </span>
+                  <span class="text-[10px] text-[#79747e]">Couple</span>
+                </div>
+              </div>
+            </div>
+            <svg
+              class="h-4 w-4 text-[#79747e]"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN DASHBOARD CONTENT AREA -->
+      <main class="custom-scroll flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <!-- TOP UTILITY BAR -->
+        <header
+          class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#e7e0dc] bg-white px-6 py-3.5 shadow-xs md:static"
+        >
+          <div class="flex min-w-0 items-center gap-3">
+            <!-- Mobile Sidebar Toggle -->
+            <button
+              onclick="toggleMobileSidebar()"
+              class="rounded-md p-2 text-[#49454f] hover:bg-[#fbf8ff] md:hidden"
+              aria-label="Open navigation menu"
+            >
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            </button>
+
+            <div class="flex items-center gap-2 text-sm text-[#79747e]">
+              <span class="font-medium text-[#1c1b1f]">Priya &amp; Arjun</span>
+              <span>/</span>
+              <span class="font-medium text-[#4a2835]">Dashboard Overview</span>
+            </div>
+          </div>
+
+          <!-- Quick Top Actions & Search / Help -->
+          <div class="flex items-center gap-2.5">
+            <!-- WhatsApp RSVP Link generator -->
+            <button
+              onclick="
+                alert(
+                  'Family Guest Pass link copied: https://lifafa.app/v/priya-arjun. Ready to share on WhatsApp or printed cards.',
+                )
+              "
+              class="hidden items-center gap-1.5 rounded-lg border border-[#c2dfd1] bg-[#e8f3ed] px-3 py-1.5 text-xs font-semibold text-[#2e694d] transition hover:bg-[#d8ecdf] sm:inline-flex"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"
+                />
+              </svg>
+              <span>Guest Pass Link</span>
+            </button>
+
+            <!-- Quick Action Dropdown -->
+            <div class="relative">
+              <button
+                id="btnQuickAdd"
+                onclick="toggleQuickMenu()"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[#d6cdc5] bg-[#f4efe6] px-3 py-1.5 text-xs font-semibold text-[#1c1b1f] transition hover:bg-[#e7e0dc]"
+                aria-expanded="false"
+              >
+                <span>+ Quick Add</span>
+                <svg
+                  class="h-3 w-3 text-[#79747e]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+              <!-- Dropdown Menu -->
+              <div
+                id="quickMenuDropdown"
+                class="absolute right-0 z-50 mt-1 hidden w-48 rounded-lg border border-[#e7e0dc] bg-white py-1 text-xs text-[#1c1b1f] shadow-lg"
+              >
+                <a
+                  href="javascript:void(0)"
+                  onclick="alert('Opening Add Event ritual dialog')"
+                  class="flex items-center gap-2 px-3 py-2 text-[#49454f] hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#4a2835]"></span> Add Event (Ritual)
+                </a>
+                <a
+                  href="javascript:void(0)"
+                  onclick="alert('Opening Add Family invitation dialog')"
+                  class="flex items-center gap-2 px-3 py-2 text-[#49454f] hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#2e694d]"></span> Add Family (Household)
+                </a>
+                <a
+                  href="javascript:void(0)"
+                  onclick="alert('Opening Add Expense ledger dialog')"
+                  class="flex items-center gap-2 px-3 py-2 text-[#49454f] hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#9e5a3f]"></span> Add Expense (Voucher)
+                </a>
+                <a
+                  href="javascript:void(0)"
+                  onclick="alert('Opening Create Album modal')"
+                  class="flex items-center gap-2 px-3 py-2 text-[#49454f] hover:bg-[#fbf8ff] hover:text-[#1c1b1f]"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span> Create Photo Vault
+                </a>
+              </div>
+            </div>
+
+            <!-- Primary Add Task CTA -->
+            <button
+              onclick="alert('Opening Task Composer for Priya & Arjun’s wedding')"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#4a2835] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#381c26]"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              <span>Add task</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: ACTIVE DASHBOARD (DEFAULT VIEW)    -->
+        <!-- ========================================== -->
+        <div id="viewActiveDashboard" class="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+          <!-- DASHBOARD HEADER & CELEBRATION VITALITY -->
+          <section
+            aria-labelledby="dashboard-welcome"
+            class="relative overflow-hidden rounded-xl border border-[#e7e0dc] bg-gradient-to-r from-white via-white to-[#f9f6f0] p-5 shadow-xs sm:p-7"
+          >
+            <div
+              class="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center"
+            >
+              <div>
+                <div class="mb-2 flex flex-wrap items-center gap-2">
+                  <span
+                    class="inline-flex items-center gap-1 rounded border border-[#f0d5c8] bg-[#faeee8] px-2 py-0.5 text-[11px] font-semibold text-[#9e5a3f]"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#9e5a3f]"></span>
+                    Active Wedding
+                  </span>
+                  <span class="text-xs text-[#79747e]">·</span>
+                  <span class="text-xs font-medium text-[#49454f]">Jaipur, Rajasthan</span>
+                  <span class="text-xs text-[#79747e]">·</span>
+                  <span class="text-xs font-medium text-[#49454f]">14–16 February 2027</span>
+                </div>
+                <h1
+                  id="dashboard-welcome"
+                  class="font-serif text-2xl font-normal tracking-tight text-[#1c1b1f] sm:text-3xl"
+                >
+                  Good morning, Priya.
+                </h1>
+                <p class="mt-1 text-sm font-normal text-[#49454f]">
+                  Here’s what needs attention for
+                  <span class="font-semibold text-[#1c1b1f]">Priya &amp; Arjun’s</span> wedding.
+                </p>
+              </div>
+
+              <!-- Vitality Strip: Countdown & Household Metrics -->
+              <div
+                class="flex flex-wrap items-center gap-3 rounded-lg border border-[#e7e0dc] bg-white/80 p-3.5 backdrop-blur-xs sm:gap-4"
+              >
+                <!-- Countdown Badge -->
+                <div class="border-r border-[#e7e0dc] pr-3.5">
+                  <p class="text-[10px] font-semibold tracking-wider text-[#79747e] uppercase">
+                    Countdown
+                  </p>
+                  <div class="mt-0.5 flex items-baseline gap-1">
+                    <span class="font-serif text-2xl font-semibold text-[#4a2835]">128</span>
+                    <span class="text-xs text-[#79747e]">days to go</span>
+                  </div>
+                </div>
+                <!-- Invited Households -->
+                <div class="border-r border-[#e7e0dc] pr-3.5">
+                  <p class="text-[10px] font-semibold tracking-wider text-[#79747e] uppercase">
+                    Families Invited
+                  </p>
+                  <div class="mt-0.5 flex items-baseline gap-1">
+                    <span class="font-serif text-2xl font-semibold text-[#1c1b1f]">142</span>
+                    <span class="text-xs font-semibold text-[#2e694d]">112 Confirmed</span>
+                  </div>
+                </div>
+                <!-- Auspicious Seal +₹1 -->
+                <div>
+                  <p class="text-[10px] font-semibold tracking-wider text-[#9e5a3f] uppercase">
+                    Lifafa Seal
+                  </p>
+                  <div
+                    class="mt-0.5 flex items-center gap-1.5 font-serif text-xs font-semibold text-[#4a2835]"
+                  >
+                    <span
+                      class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#4a2835] font-sans text-[10px] font-bold text-white"
+                      >₹1</span
+                    >
+                    <span>Shagun Secured</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================== -->
+          <!-- CORE HIERARCHY ROW 1: NEXT EVENT & NEEDS ATTENTION LANE    -->
+          <!-- (Obvious priority when squinting: Next Event & Attention)   -->
+          <!-- ========================================================== -->
+          <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <!-- DOMINANT UPCOMING EVENT ARTIFACT (7 COLS) -->
+            <section
+              aria-labelledby="next-event-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs lg:col-span-7"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3 border-b border-[#f0ebe6] pb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-[#4a2835]"></span>
+                    <span class="text-xs font-semibold tracking-wider text-[#4a2835] uppercase"
+                      >Primary Upcoming Ritual</span
+                    >
+                  </div>
+                  <span
+                    class="inline-flex items-center gap-1 rounded border border-[#c2dfd1] bg-[#e8f3ed] px-2 py-0.5 text-[11px] font-semibold text-[#2e694d]"
+                  >
+                    Published to Guests
+                  </span>
+                </div>
+
+                <!-- Main Next Event Showcase -->
+                <div class="mt-5">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <span class="text-xs font-medium tracking-wide text-[#9e5a3f] uppercase"
+                        >Ceremony 02 of 04</span
+                      >
+                      <h2
+                        id="next-event-heading"
+                        class="mt-0.5 font-serif text-3xl font-medium text-[#1c1b1f]"
+                      >
+                        Sangeet &amp; Musical Evening
+                      </h2>
+                    </div>
+                    <div class="text-right">
+                      <span
+                        class="inline-block rounded bg-[#f4efe6] px-2.5 py-1 text-xs font-semibold text-[#4a2835]"
+                      >
+                        14 Feb 2027
+                      </span>
+                      <p class="mt-1 text-xs font-medium text-[#79747e]">7:00 PM onwards</p>
+                    </div>
+                  </div>
+
+                  <!-- Event Details Grid -->
+                  <div
+                    class="my-5 grid grid-cols-1 gap-3 rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-4 text-xs sm:grid-cols-3"
+                  >
+                    <div>
+                      <span class="mb-0.5 block font-medium text-[#79747e]">Venue &amp; Hall</span>
+                      <span class="font-semibold text-[#1c1b1f]">Rajmahal Palace</span>
+                      <span class="block text-[11px] text-[#79747e]">Mansingh Ballroom</span>
+                    </div>
+                    <div>
+                      <span class="mb-0.5 block font-medium text-[#79747e]"
+                        >Attire / Dress Code</span
+                      >
+                      <span class="font-semibold text-[#1c1b1f]">Indo-Western Glitz</span>
+                      <span class="block text-[11px] text-[#79747e]">Jewel tones preferred</span>
+                    </div>
+                    <div>
+                      <span class="mb-0.5 block font-medium text-[#79747e]">Guest Capacity</span>
+                      <span class="font-semibold text-[#2e694d]">124 Households</span>
+                      <span class="block text-[11px] text-[#79747e]">286 adults · 38 kids</span>
+                    </div>
+                  </div>
+
+                  <!-- Horizontal Event Lifecycle Sequence -->
+                  <div class="pt-2">
+                    <p
+                      class="mb-3 text-[11px] font-semibold tracking-wider text-[#79747e] uppercase"
+                    >
+                      Ceremonial Sequence &amp; Status
+                    </p>
+                    <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                      <!-- Haldi -->
+                      <div class="rounded-lg border border-[#e7e0dc] bg-[#f9f6f0] p-2.5">
+                        <span
+                          class="mb-1 inline-block h-2 w-2 rounded-full bg-emerald-600"
+                          title="Completed ritual"
+                        ></span>
+                        <p class="text-xs font-medium text-[#1c1b1f]">1. Haldi</p>
+                        <span class="text-[10px] font-semibold text-[#2e694d]">14 Feb · 10 AM</span>
+                        <span class="block text-[9px] text-[#79747e]">Completed</span>
+                      </div>
+
+                      <!-- Sangeet (Current Active) -->
+                      <div
+                        class="rounded-lg border-2 border-[#4a2835] bg-[#faeee8]/60 p-2.5 shadow-xs"
+                      >
+                        <span
+                          class="mb-1 inline-block h-2 w-2 rounded-full bg-[#4a2835]"
+                          title="Upcoming ritual"
+                        ></span>
+                        <p class="text-xs font-semibold text-[#4a2835]">2. Sangeet</p>
+                        <span class="text-[10px] font-semibold text-[#4a2835]">14 Feb · 7 PM</span>
+                        <span class="block text-[9px] font-semibold text-[#9e5a3f]">Upcoming</span>
+                      </div>
+
+                      <!-- Wedding / Pheras -->
+                      <div class="rounded-lg border border-[#e7e0dc] bg-white p-2.5">
+                        <span
+                          class="mb-1 inline-block h-2 w-2 rounded-full bg-amber-500"
+                          title="Confirmed ritual"
+                        ></span>
+                        <p class="text-xs font-medium text-[#1c1b1f]">3. Vivah / Pheras</p>
+                        <span class="text-[10px] text-[#49454f]">15 Feb · 4 PM</span>
+                        <span class="block text-[9px] text-[#79747e]">Confirmed</span>
+                      </div>
+
+                      <!-- Reception (To Be Confirmed) -->
+                      <div
+                        class="rounded-lg border border-dashed border-[#d6cdc5] bg-[#fbf8ff] p-2.5"
+                      >
+                        <span
+                          class="mb-1 inline-block h-2 w-2 rounded-full bg-neutral-400"
+                          title="Pending hall review"
+                        ></span>
+                        <p class="text-xs font-medium text-[#79747e]">4. Reception</p>
+                        <span class="text-[10px] text-[#79747e]">16 Feb · 7 PM</span>
+                        <span class="block text-[9px] font-semibold text-amber-700">Venue TBC</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="mt-6 flex items-center justify-between border-t border-[#f0ebe6] pt-4">
+                <span class="text-xs text-[#79747e]"
+                  >Coordinated by
+                  <strong class="font-semibold text-[#1c1b1f]">Raj Mehta</strong> (Organiser)</span
+                >
+                <div class="flex items-center gap-2">
+                  <button
+                    onclick="alert('Opening Sangeet run-of-show and guest manifest')"
+                    class="rounded-lg bg-[#4a2835] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#381c26]"
+                  >
+                    View event
+                  </button>
+                  <button
+                    onclick="alert('Editing Sangeet details')"
+                    class="rounded-lg border border-[#e7e0dc] bg-white px-3 py-1.5 text-xs font-medium text-[#49454f] transition hover:bg-[#fbf8ff]"
+                  >
+                    Edit details
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- COMPACT "NEEDS ATTENTION" ACTION LANE (5 COLS) -->
+            <section
+              aria-labelledby="attention-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs lg:col-span-5"
+            >
+              <div>
+                <div class="flex items-center justify-between border-b border-[#f0ebe6] pb-3">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#fae2be] bg-[#fef6eb] text-xs font-bold text-[#b46e1b]"
+                      >!</span
+                    >
+                    <h2
+                      id="attention-heading"
+                      class="font-serif text-lg font-semibold text-[#1c1b1f]"
+                    >
+                      Needs Attention
+                    </h2>
+                  </div>
+                  <span class="text-xs text-[#79747e]">5 key operational items</span>
+                </div>
+                <p class="mt-2 mb-3 text-xs text-[#79747e]">
+                  Actionable matters requiring decision by couples or organisers:
+                </p>
+
+                <!-- List of Attention Items -->
+                <div class="space-y-2.5">
+                  <!-- Item 1: Invitations unsent -->
+                  <div
+                    class="flex items-center justify-between gap-3 rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-3 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-[#1c1b1f]">
+                        6 families have not received an invitation
+                      </p>
+                      <p class="text-[11px] text-[#79747e]">
+                        Includes Chacha Ji &amp; Sharma cousins
+                      </p>
+                    </div>
+                    <button
+                      onclick="alert('Opening invitation dispatcher for 6 families')"
+                      class="flex-shrink-0 rounded border border-[#e7e0dc] bg-white px-2.5 py-1 font-semibold text-[#4a2835] shadow-2xs transition hover:bg-[#4a2835] hover:text-white"
+                    >
+                      Send now
+                    </button>
+                  </div>
+
+                  <!-- Item 2: Large RSVP totals review -->
+                  <div
+                    class="flex items-center justify-between gap-3 rounded-lg border border-[#fae2be] bg-[#fef6eb]/50 p-3 text-xs transition hover:bg-[#fef6eb]"
+                  >
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-[#78460e]">
+                        3 large family responses need review
+                      </p>
+                      <p class="text-[11px] text-[#78460e]">
+                        Verma Family indicated 9 adults (allotted 6)
+                      </p>
+                    </div>
+                    <button
+                      onclick="
+                        alert(
+                          'Opening RSVP capacity adjustment for Verma, Kapoor &amp; Singhania households',
+                        )
+                      "
+                      class="flex-shrink-0 rounded bg-[#b46e1b] px-2.5 py-1 font-semibold text-white shadow-2xs transition hover:bg-[#8c5211]"
+                    >
+                      Review responses
+                    </button>
+                  </div>
+
+                  <!-- Item 3: Reception venue unconfirmed -->
+                  <div
+                    class="flex items-center justify-between gap-3 rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-3 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-[#1c1b1f]">
+                        Reception venue is marked “To be confirmed”
+                      </p>
+                      <p class="text-[11px] text-[#79747e]">
+                        Rambagh Palace contract signature pending
+                      </p>
+                    </div>
+                    <button
+                      onclick="alert('Reviewing venue contracts')"
+                      class="flex-shrink-0 rounded border border-[#e7e0dc] bg-white px-2.5 py-1 font-medium text-[#49454f] shadow-2xs transition hover:bg-neutral-100"
+                    >
+                      Confirm venue
+                    </button>
+                  </div>
+
+                  <!-- Item 4: Member Invitation Expiry -->
+                  <div
+                    class="flex items-center justify-between gap-3 rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-3 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-[#1c1b1f]">
+                        Member invitation expires tomorrow
+                      </p>
+                      <p class="text-[11px] text-[#79747e]">
+                        Sent to aunty.kavita@example.com (Organiser)
+                      </p>
+                    </div>
+                    <button
+                      onclick="alert('Resending invitation link to Kavita Aunty')"
+                      class="flex-shrink-0 rounded border border-[#e7e0dc] bg-white px-2.5 py-1 font-medium text-[#49454f] shadow-2xs transition hover:bg-neutral-100"
+                    >
+                      Resend link
+                    </button>
+                  </div>
+
+                  <!-- Item 5: Photo Storage Alert -->
+                  <div
+                    class="flex items-center justify-between gap-3 rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-3 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-[#1c1b1f]">Photo storage is 78% used</p>
+                      <p class="text-[11px] text-[#79747e]">620 MB of 2 GB allocated space</p>
+                    </div>
+                    <button
+                      onclick="alert('Upgrading wedding photo vault capacity to 10 GB')"
+                      class="flex-shrink-0 rounded border border-[#e7e0dc] bg-white px-2.5 py-1 font-medium text-[#49454f] shadow-2xs transition hover:bg-neutral-100"
+                    >
+                      Expand vault
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 border-t border-[#f0ebe6] pt-3 text-right">
+                <span class="text-[11px] text-[#79747e]"
+                  >All items sync in real time with the planning team</span
+                >
+              </div>
+            </section>
+          </div>
+
+          <!-- ========================================================== -->
+          <!-- CORE HIERARCHY ROW 2: FOCUSED TASKS & RSVP MONITORING LANE -->
+          <!-- ========================================================== -->
+          <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <!-- FOCUSED TASK LANE (5 Priority Tasks with Text & Icon Status) (6 COLS) -->
+            <section
+              aria-labelledby="tasks-lane-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs lg:col-span-6"
+            >
+              <div>
+                <div class="flex items-center justify-between border-b border-[#f0ebe6] pb-3">
+                  <div class="flex items-center gap-2">
+                    <svg
+                      class="h-5 w-5 text-[#4a2835]"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                      />
+                    </svg>
+                    <h2
+                      id="tasks-lane-heading"
+                      class="font-serif text-xl font-medium text-[#1c1b1f]"
+                    >
+                      Tasks Requiring Attention
+                    </h2>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      onclick="alert('Viewing complete task register')"
+                      class="text-xs font-semibold text-[#4a2835] hover:underline"
+                    >
+                      View all tasks (24)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Filter tabs for quick scanning -->
+                <div class="mt-3 mb-4 flex items-center gap-2 text-xs">
+                  <span class="rounded-full bg-[#f4efe6] px-2.5 py-1 font-semibold text-[#4a2835]"
+                    >Priority 5</span
+                  >
+                  <span class="rounded-full px-2.5 py-1 text-[#79747e] hover:bg-[#fbf8ff]"
+                    >Assigned to Priya (3)</span
+                  >
+                  <span class="rounded-full px-2.5 py-1 text-[#79747e] hover:bg-[#fbf8ff]"
+                    >Assigned to Organisers (2)</span
+                  >
+                </div>
+
+                <!-- 5 Realistic Tasks List -->
+                <div class="space-y-3">
+                  <!-- Task 1: Overdue (Text + Icon, not color alone) -->
+                  <div
+                    class="flex items-start justify-between gap-3 rounded-lg border border-[#ffb4ab] bg-[#ffdad6]/20 p-3.5 text-xs transition hover:bg-[#ffdad6]/40"
+                  >
+                    <div class="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        class="mt-0.5 h-4 w-4 rounded border-neutral-400 text-[#4a2835] focus:ring-[#4a2835]"
+                        aria-label="Mark task complete"
+                      />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold text-[#1c1b1f]"
+                            >Pay photographer advance (Token)</span
+                          >
+                          <span
+                            class="inline-flex items-center gap-1 rounded bg-[#ffdad6] px-1.5 py-0.5 text-[10px] font-bold text-[#ba1a1a]"
+                          >
+                            <svg
+                              class="h-3 w-3"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2.5"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                              />
+                            </svg>
+                            OVERDUE (2 days ago)
+                          </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-[#79747e]">
+                          Assignee: <strong class="text-[#1c1b1f]">Arjun Mehta</strong> · Ritual:
+                          Vivah &amp; Reception
+                        </p>
+                      </div>
+                    </div>
+                    <span class="flex-shrink-0 text-[11px] font-medium text-[#ba1a1a]"
+                      >High Priority</span
+                    >
+                  </div>
+
+                  <!-- Task 2: Due Soon (Today) -->
+                  <div
+                    class="flex items-start justify-between gap-3 rounded-lg border border-[#e7e0dc] bg-[#fbf8ff] p-3.5 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        class="mt-0.5 h-4 w-4 rounded border-neutral-400 text-[#4a2835] focus:ring-[#4a2835]"
+                      />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold text-[#1c1b1f]"
+                            >Confirm reception catering headcount</span
+                          >
+                          <span
+                            class="inline-flex items-center gap-1 rounded border border-[#fae2be] bg-[#fef6eb] px-1.5 py-0.5 text-[10px] font-semibold text-[#b46e1b]"
+                          >
+                            ⏳ Due Today
+                          </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-[#79747e]">
+                          Assignee: <strong class="text-[#1c1b1f]">Priya Sharma</strong> · Ritual:
+                          Reception
+                        </p>
+                      </div>
+                    </div>
+                    <span class="flex-shrink-0 text-[11px] font-medium text-[#79747e]">Medium</span>
+                  </div>
+
+                  <!-- Task 3: Due Soon (In 3 days) -->
+                  <div
+                    class="flex items-start justify-between gap-3 rounded-lg border border-[#e7e0dc] bg-[#fbf8ff] p-3.5 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        class="mt-0.5 h-4 w-4 rounded border-neutral-400 text-[#4a2835] focus:ring-[#4a2835]"
+                      />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold text-[#1c1b1f]"
+                            >Finalise Sangeet family dance sequence</span
+                          >
+                          <span
+                            class="rounded border border-[#e7e0dc] bg-white px-1.5 py-0.5 text-[10px] text-[#79747e]"
+                          >
+                            Due 20 Feb
+                          </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-[#79747e]">
+                          Assignee: <strong class="text-[#1c1b1f]">Neha Sharma</strong> · Ritual:
+                          Sangeet
+                        </p>
+                      </div>
+                    </div>
+                    <span class="flex-shrink-0 text-[11px] font-medium text-[#79747e]">Normal</span>
+                  </div>
+
+                  <!-- Task 4: Due next week -->
+                  <div
+                    class="flex items-start justify-between gap-3 rounded-lg border border-[#e7e0dc] bg-[#fbf8ff] p-3.5 text-xs transition hover:bg-[#f4efe6]"
+                  >
+                    <div class="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        class="mt-0.5 h-4 w-4 rounded border-neutral-400 text-[#4a2835] focus:ring-[#4a2835]"
+                      />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold text-[#1c1b1f]"
+                            >Review digital lifafa invitation message copy</span
+                          >
+                          <span
+                            class="rounded border border-[#e7e0dc] bg-white px-1.5 py-0.5 text-[10px] text-[#79747e]"
+                          >
+                            Due 24 Feb
+                          </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-[#79747e]">
+                          Assignee: <strong class="text-[#1c1b1f]">Priya Sharma</strong> · All
+                          Ceremonies
+                        </p>
+                      </div>
+                    </div>
+                    <span class="flex-shrink-0 text-[11px] font-medium text-[#79747e]">Normal</span>
+                  </div>
+
+                  <!-- Task 5: Recently Completed -->
+                  <div
+                    class="flex items-start justify-between gap-3 rounded-lg border border-[#c2dfd1] bg-[#e8f3ed]/40 p-3.5 text-xs opacity-80"
+                  >
+                    <div class="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked
+                        class="mt-0.5 h-4 w-4 rounded text-[#2e694d] focus:ring-[#2e694d]"
+                      />
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-medium text-[#49454f] line-through"
+                            >Confirm decorator floral setup time</span
+                          >
+                          <span
+                            class="inline-flex items-center gap-1 rounded bg-[#e8f3ed] px-1.5 py-0.5 text-[10px] font-semibold text-[#2e694d]"
+                          >
+                            ✓ Completed
+                          </span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] text-[#79747e]">
+                          Completed by <strong class="text-[#1c1b1f]">Raj Mehta</strong> yesterday
+                        </p>
+                      </div>
+                    </div>
+                    <span class="text-[10px] text-[#2e694d]">Done</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Task Quick Add trigger -->
+              <div class="mt-4 flex items-center justify-between border-t border-[#f0ebe6] pt-3">
+                <button
+                  onclick="alert('Quick task added: Verify shuttle dispatch')"
+                  class="flex items-center gap-1 text-xs font-semibold text-[#4a2835] hover:underline"
+                >
+                  <span>+ Quick add another task</span>
+                </button>
+                <span class="text-[11px] text-[#79747e]">Showing 5 of 24 tasks</span>
+              </div>
+            </section>
+
+            <!-- STRUCTURED RSVP & INVITATION COMPARISON TABLE (6 COLS) -->
+            <section
+              aria-labelledby="rsvp-comparison-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs lg:col-span-6"
+            >
+              <div>
+                <div class="flex items-center justify-between border-b border-[#f0ebe6] pb-3">
+                  <div>
+                    <h2
+                      id="rsvp-comparison-heading"
+                      class="font-serif text-xl font-medium text-[#1c1b1f]"
+                    >
+                      Families &amp; RSVP Progress
+                    </h2>
+                    <p class="mt-0.5 text-xs text-[#79747e]">
+                      Household response breakdown by ceremony
+                    </p>
+                  </div>
+                  <button
+                    onclick="alert('Opening RSVP Manager for detailed household passes')"
+                    class="text-xs font-semibold text-[#4a2835] hover:underline"
+                  >
+                    Manage roster →
+                  </button>
+                </div>
+
+                <!-- Top Attention Callout for RSVPs -->
+                <div
+                  class="my-3 flex items-center justify-between rounded-lg border border-[#f0d5c8] bg-[#faeee8] p-3 text-xs"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-[#9e5a3f]"></span>
+                    <span class="font-medium text-[#4a2835]"
+                      ><strong>3 large family responses</strong> require attendee seat
+                      confirmation</span
+                    >
+                  </div>
+                  <button
+                    onclick="
+                      alert('Opening review queue for Singhania, Verma, &amp; Kapoor families')
+                    "
+                    class="rounded bg-[#4a2835] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#381c26]"
+                  >
+                    Review responses
+                  </button>
+                </div>
+
+                <!-- Responsive Comparison Table -->
+                <div class="custom-scroll -mx-2 overflow-x-auto sm:mx-0">
+                  <table class="w-full min-w-[460px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr
+                        class="border-b border-[#e7e0dc] text-[11px] tracking-wider text-[#79747e] uppercase"
+                      >
+                        <th class="px-2 py-2.5 font-semibold">Event / Ritual</th>
+                        <th class="px-2 py-2.5 font-semibold">Invited</th>
+                        <th class="px-2 py-2.5 font-semibold text-[#2e694d]">Attending</th>
+                        <th class="px-2 py-2.5 font-semibold text-[#ba1a1a]">Declined</th>
+                        <th class="px-2 py-2.5 font-semibold text-[#b46e1b]">Awaiting</th>
+                        <th class="px-2 py-2.5 text-right font-semibold">Expected Heads</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#f0ebe6]">
+                      <!-- Haldi -->
+                      <tr class="transition hover:bg-[#fbf8ff]">
+                        <td class="px-2 py-2.5 font-medium text-[#1c1b1f]">Haldi Celebration</td>
+                        <td class="px-2 py-2.5">84</td>
+                        <td class="px-2 py-2.5 font-semibold text-[#2e694d]">76</td>
+                        <td class="px-2 py-2.5 text-[#79747e]">4</td>
+                        <td class="px-2 py-2.5 text-[#b46e1b]">4</td>
+                        <td class="px-2 py-2.5 text-right font-medium">182 (160A · 22C)</td>
+                      </tr>
+                      <!-- Sangeet -->
+                      <tr class="bg-[#faeee8]/20 transition hover:bg-[#fbf8ff]">
+                        <td class="px-2 py-2.5 font-semibold text-[#4a2835]">
+                          Sangeet &amp; Music
+                        </td>
+                        <td class="px-2 py-2.5">124</td>
+                        <td class="px-2 py-2.5 font-bold text-[#2e694d]">112</td>
+                        <td class="px-2 py-2.5 text-[#79747e]">6</td>
+                        <td class="px-2 py-2.5 font-semibold text-[#b46e1b]">6</td>
+                        <td class="px-2 py-2.5 text-right font-semibold text-[#1c1b1f]">
+                          324 (286A · 38C)
+                        </td>
+                      </tr>
+                      <!-- Vivah / Wedding -->
+                      <tr class="transition hover:bg-[#fbf8ff]">
+                        <td class="px-2 py-2.5 font-medium text-[#1c1b1f]">Vedic Vivah (Pheras)</td>
+                        <td class="px-2 py-2.5">142</td>
+                        <td class="px-2 py-2.5 font-semibold text-[#2e694d]">126</td>
+                        <td class="px-2 py-2.5 text-[#79747e]">8</td>
+                        <td class="px-2 py-2.5 text-[#b46e1b]">8</td>
+                        <td class="px-2 py-2.5 text-right font-medium">384 (340A · 44C)</td>
+                      </tr>
+                      <!-- Reception -->
+                      <tr class="transition hover:bg-[#fbf8ff]">
+                        <td class="px-2 py-2.5 font-medium text-[#1c1b1f]">Grand Reception</td>
+                        <td class="px-2 py-2.5">142</td>
+                        <td class="px-2 py-2.5 font-semibold text-[#2e694d]">118</td>
+                        <td class="px-2 py-2.5 text-[#79747e]">10</td>
+                        <td class="px-2 py-2.5 text-[#b46e1b]">14</td>
+                        <td class="px-2 py-2.5 text-right font-medium">365 (325A · 40C)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Invitation Channel Metrics -->
+                <div
+                  class="mt-4 grid grid-cols-3 gap-2 border-t border-[#f0ebe6] pt-3 text-center text-xs"
+                >
+                  <div class="rounded border border-[#f0ebe6] bg-[#fbf8ff] p-2">
+                    <span class="block text-[10px] text-[#79747e] uppercase">Links Dispatched</span>
+                    <span class="font-serif text-base font-semibold text-[#1c1b1f]">136</span>
+                    <span class="block text-[10px] text-[#79747e]">via WhatsApp &amp; SMS</span>
+                  </div>
+                  <div class="rounded border border-[#f0ebe6] bg-[#fbf8ff] p-2">
+                    <span class="block text-[10px] text-[#79747e] uppercase"
+                      >Not Yet Dispatched</span
+                    >
+                    <span class="font-serif text-base font-semibold text-[#ba1a1a]">6</span>
+                    <span class="block text-[10px] text-[#79747e]">Needs phone review</span>
+                  </div>
+                  <div class="rounded border border-[#f0ebe6] bg-[#fbf8ff] p-2">
+                    <span class="block text-[10px] text-[#79747e] uppercase"
+                      >Responses Received</span
+                    >
+                    <span class="font-serif text-base font-semibold text-[#2e694d]">92%</span>
+                    <span class="block text-[10px] text-[#2e694d]">High elder participation</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 text-[11px] text-[#79747e] italic">
+                * Note: Guest statuses reflect verified RSVP form submissions. No deceptive message
+                delivery markers are shown.
+              </div>
+            </section>
+          </div>
+
+          <!-- ========================================================== -->
+          <!-- CORE HIERARCHY ROW 3: BUDGET SUMMARY, PHOTOS & ACTIVE TEAM -->
+          <!-- ========================================================== -->
+          <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+            <!-- FINANCIAL & BUDGET SUMMARY WITH PROGRESS BAR (5 COLS) -->
+            <section
+              aria-labelledby="budget-summary-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs md:col-span-4"
+            >
+              <div>
+                <div class="flex items-center justify-between border-b border-[#f0ebe6] pb-3">
+                  <div class="flex items-center gap-2">
+                    <svg
+                      class="h-5 w-5 text-[#9e5a3f]"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <h2
+                      id="budget-summary-heading"
+                      class="font-serif text-lg font-medium text-[#1c1b1f]"
+                    >
+                      Wedding Budget
+                    </h2>
+                  </div>
+                  <button
+                    onclick="alert('Viewing comprehensive budget breakdown')"
+                    class="text-xs font-semibold text-[#4a2835] hover:underline"
+                  >
+                    View budget
+                  </button>
+                </div>
+
+                <!-- Indian Currency Format Groupings -->
+                <div class="mt-4">
+                  <div class="mb-1 flex items-baseline justify-between">
+                    <span class="text-xs text-[#79747e]">Estimated Total:</span>
+                    <span class="font-serif text-xl font-semibold text-[#1c1b1f]">₹18,00,000</span>
+                  </div>
+
+                  <!-- Restrained Multi-segment Progress Bar -->
+                  <div
+                    class="my-3 flex h-3 w-full overflow-hidden rounded-full border border-[#e7e0dc] bg-[#f4efe6]"
+                    title="₹7.25L Paid · ₹5.55L Outstanding · ₹5.20L Remaining"
+                  >
+                    <!-- Paid: 7.25 / 18 = 40.2% -->
+                    <div class="h-full bg-[#2e694d]" style="width: 40.2%"></div>
+                    <!-- Outstanding Committed: 5.55 / 18 = 30.8% -->
+                    <div class="h-full bg-[#9e5a3f]" style="width: 30.8%"></div>
+                    <!-- Remaining Uncommitted: 5.20 / 18 = 29.0% -->
+                    <div class="h-full bg-[#e7e0dc]" style="width: 29%"></div>
+                  </div>
+
+                  <!-- Legend & Detailed Figures -->
+                  <div class="space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between border-b border-[#f0ebe6] py-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="h-2 w-2 rounded-full bg-[#2e694d]"></span>
+                        <span class="text-[#49454f]">Paid so far</span>
+                      </div>
+                      <span class="font-semibold text-[#2e694d]">₹7,25,000</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-[#f0ebe6] py-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="h-2 w-2 rounded-full bg-[#9e5a3f]"></span>
+                        <span class="text-[#49454f]">Committed (Outstanding)</span>
+                      </div>
+                      <span class="font-semibold text-[#9e5a3f]">₹5,55,000</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-[#f0ebe6] py-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="h-2 w-2 rounded-full bg-[#79747e]"></span>
+                        <span class="text-[#49454f]">Total Committed</span>
+                      </div>
+                      <span class="font-semibold text-[#1c1b1f]">₹12,80,000</span>
+                    </div>
+                    <div class="flex items-center justify-between py-1">
+                      <span class="text-[#79747e]">Uncommitted Buffer</span>
+                      <span class="font-medium text-[#79747e]">₹5,20,000</span>
+                    </div>
+                  </div>
+
+                  <!-- Upcoming Critical Payments -->
+                  <div class="mt-4 border-t border-[#f0ebe6] pt-3">
+                    <p
+                      class="mb-2 text-[11px] font-semibold tracking-wider text-[#79747e] uppercase"
+                    >
+                      Upcoming Payments
+                    </p>
+                    <div class="space-y-2 text-xs">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[#1c1b1f]">Photographer advance</span>
+                        <span class="font-medium text-[#ba1a1a]">₹85,000 · Due 18 Feb</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-[#1c1b1f]">Venue 2nd instalment</span>
+                        <span class="font-medium text-[#49454f]">₹2,50,000 · Due 25 Feb</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 border-t border-[#f0ebe6] pt-3">
+                <button
+                  onclick="alert('Opening Add Expense voucher modal')"
+                  class="w-full rounded-lg border border-[#d6cdc5] bg-[#fbf8ff] px-3 py-1.5 text-center text-xs font-semibold text-[#4a2835] transition hover:bg-[#f4efe6]"
+                >
+                  + Add expense
+                </button>
+              </div>
+            </section>
+
+            <!-- PHOTO ACTIVITY & VAULT (4 COLS) -->
+            <section
+              aria-labelledby="photos-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs md:col-span-4"
+            >
+              <div>
+                <div class="flex items-center justify-between border-b border-[#f0ebe6] pb-3">
+                  <div class="flex items-center gap-2">
+                    <svg
+                      class="h-5 w-5 text-[#4a2835]"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <h2 id="photos-heading" class="font-serif text-lg font-medium text-[#1c1b1f]">
+                      Photo Vault Activity
+                    </h2>
+                  </div>
+                  <button
+                    onclick="alert('Navigating to full gallery vault')"
+                    class="text-xs font-semibold text-[#4a2835] hover:underline"
+                  >
+                    View photos
+                  </button>
+                </div>
+
+                <div class="mt-4">
+                  <div class="flex items-baseline justify-between text-xs">
+                    <span class="font-medium text-[#1c1b1f]">284 photos across 3 albums</span>
+                    <span class="text-[#79747e]">620 MB of 2 GB</span>
+                  </div>
+
+                  <!-- Storage Usage Meter -->
+                  <div
+                    class="my-2 h-1.5 w-full overflow-hidden rounded-full border border-[#e7e0dc] bg-[#f4efe6]"
+                  >
+                    <div class="h-full bg-[#4a2835]" style="width: 31%"></div>
+                  </div>
+
+                  <!-- Recent Ceremonial Photo Thumbnails Strip -->
+                  <div class="my-3 grid grid-cols-4 gap-2">
+                    <!-- Thumbnail 1 (Haldi) -->
+                    <div
+                      class="group relative aspect-square cursor-pointer overflow-hidden rounded-md border border-[#f0d5c8] bg-[#faeee8]"
+                      title="Haldi ceremony candidate"
+                      onclick="alert('Viewing Haldi candid album')"
+                    >
+                      <div
+                        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-100 to-amber-200 font-serif text-[10px] font-bold text-amber-800"
+                      >
+                        Haldi
+                      </div>
+                    </div>
+                    <!-- Thumbnail 2 (Mandap) -->
+                    <div
+                      class="group relative aspect-square cursor-pointer overflow-hidden rounded-md border border-[#f0d5c8] bg-[#faeee8]"
+                      title="Mandap setup reference"
+                      onclick="alert('Viewing Mandap Decor album')"
+                    >
+                      <div
+                        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#faeee8] to-[#f4efe6] font-serif text-[10px] font-bold text-[#4a2835]"
+                      >
+                        Decor
+                      </div>
+                    </div>
+                    <!-- Thumbnail 3 (Attire) -->
+                    <div
+                      class="group relative aspect-square cursor-pointer overflow-hidden rounded-md border border-[#f0d5c8] bg-[#faeee8]"
+                      title="Trousseau & Jewelry"
+                      onclick="alert('Viewing Trousseau album')"
+                    >
+                      <div
+                        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100 font-serif text-[10px] font-bold text-[#2e694d]"
+                      >
+                        Attire
+                      </div>
+                    </div>
+                    <!-- Thumbnail 4 (Family) -->
+                    <div
+                      class="group relative aspect-square cursor-pointer overflow-hidden rounded-md border border-[#f0d5c8] bg-[#faeee8]"
+                      title="Family arrival check"
+                      onclick="alert('Viewing Guest Arrival shots')"
+                    >
+                      <div
+                        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200 font-serif text-[10px] font-bold text-[#79747e]"
+                      >
+                        +18
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Album Statuses (No social noise, no likes/reactions) -->
+                  <div class="mt-3 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between border-b border-[#f0ebe6] py-1">
+                      <span class="truncate text-[#1c1b1f]">Haldi &amp; Phoolon Ki Holi</span>
+                      <span
+                        class="rounded bg-[#e8f3ed] px-1.5 py-0.5 text-[10px] font-medium text-[#2e694d]"
+                        >Public to Guests</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between border-b border-[#f0ebe6] py-1">
+                      <span class="truncate text-[#1c1b1f]">Stage &amp; Lighting Previews</span>
+                      <span
+                        class="rounded bg-[#f4efe6] px-1.5 py-0.5 text-[10px] font-medium text-[#79747e]"
+                        >Unlisted (Organisers only)</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between py-1">
+                      <span class="text-[11px] text-[#79747e]"
+                        >Latest upload:
+                        <em class="text-[#1c1b1f] not-italic">Guest #1402 (Unverified)</em></span
+                      >
+                      <span class="text-[10px] text-[#79747e]">1 hour ago</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 border-t border-[#f0ebe6] pt-3">
+                <button
+                  onclick="alert('Opening Create Photo Album dialog')"
+                  class="w-full rounded-lg border border-[#d6cdc5] bg-[#fbf8ff] px-3 py-1.5 text-center text-xs font-semibold text-[#4a2835] transition hover:bg-[#f4efe6]"
+                >
+                  + Create album
+                </button>
+              </div>
+            </section>
+
+            <!-- PLANNING TEAM (4 COLS) -->
+            <section
+              aria-labelledby="team-heading"
+              class="flex flex-col justify-between rounded-xl border border-[#e7e0dc] bg-white p-6 shadow-xs md:col-span-4"
+            >
+              <div>
+                <div class="flex items-center justify-between border-b border-[#f0ebe6] pb-3">
+                  <div class="flex items-center gap-2">
+                    <svg
+                      class="h-5 w-5 text-[#4a2835]"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                      />
+                    </svg>
+                    <h2 id="team-heading" class="font-serif text-lg font-medium text-[#1c1b1f]">
+                      Planning Team
+                    </h2>
+                  </div>
+                  <div id="teamManageAdminAction">
+                    <button
+                      onclick="alert('Opening Planning Team Roster Management')"
+                      class="text-xs font-semibold text-[#4a2835] hover:underline"
+                    >
+                      Manage team
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Planning Members List -->
+                <div class="mt-4 space-y-2.5 text-xs">
+                  <!-- Member 1: Priya (Admin) -->
+                  <div
+                    class="flex items-center justify-between rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-2"
+                  >
+                    <div class="flex min-w-0 items-center gap-2">
+                      <span
+                        class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#4a2835] font-serif text-[11px] font-semibold text-white"
+                        >PS</span
+                      >
+                      <div class="min-w-0">
+                        <p class="truncate font-semibold text-[#1c1b1f]">Priya Sharma</p>
+                        <p class="text-[10px] text-[#79747e]">Reviewed Sangeet catering</p>
+                      </div>
+                    </div>
+                    <span
+                      class="rounded bg-[#f4efe6] px-1.5 py-0.5 text-[10px] font-semibold text-[#4a2835]"
+                      >Admin</span
+                    >
+                  </div>
+
+                  <!-- Member 2: Arjun (Admin) -->
+                  <div
+                    class="flex items-center justify-between rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-2"
+                  >
+                    <div class="flex min-w-0 items-center gap-2">
+                      <span
+                        class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#381c26] font-serif text-[11px] font-semibold text-white"
+                        >AM</span
+                      >
+                      <div class="min-w-0">
+                        <p class="truncate font-semibold text-[#1c1b1f]">Arjun Mehta</p>
+                        <p class="text-[10px] text-[#79747e]">Updated photography token</p>
+                      </div>
+                    </div>
+                    <span
+                      class="rounded bg-[#f4efe6] px-1.5 py-0.5 text-[10px] font-semibold text-[#4a2835]"
+                      >Admin</span
+                    >
+                  </div>
+
+                  <!-- Member 3: Neha (Organiser) -->
+                  <div
+                    class="flex items-center justify-between rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-2"
+                  >
+                    <div class="flex min-w-0 items-center gap-2">
+                      <span
+                        class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#faeee8] font-serif text-[11px] font-semibold text-[#9e5a3f]"
+                        >NS</span
+                      >
+                      <div class="min-w-0">
+                        <p class="truncate font-semibold text-[#1c1b1f]">Neha Sharma</p>
+                        <p class="text-[10px] text-[#79747e]">Added 4 family household RSVPs</p>
+                      </div>
+                    </div>
+                    <span
+                      class="rounded bg-[#e8f3ed] px-1.5 py-0.5 text-[10px] font-semibold text-[#2e694d]"
+                      >Organiser</span
+                    >
+                  </div>
+
+                  <!-- Member 4: Raj (Organiser) -->
+                  <div
+                    class="flex items-center justify-between rounded-lg border border-[#f0ebe6] bg-[#fbf8ff] p-2"
+                  >
+                    <div class="flex min-w-0 items-center gap-2">
+                      <span
+                        class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#faeee8] font-serif text-[11px] font-semibold text-[#9e5a3f]"
+                        >RM</span
+                      >
+                      <div class="min-w-0">
+                        <p class="truncate font-semibold text-[#1c1b1f]">Raj Mehta</p>
+                        <p class="text-[10px] text-[#79747e]">Completed decorator timings</p>
+                      </div>
+                    </div>
+                    <span
+                      class="rounded bg-[#e8f3ed] px-1.5 py-0.5 text-[10px] font-semibold text-[#2e694d]"
+                      >Organiser</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Pending Invitations -->
+                <div
+                  class="mt-3 flex items-center justify-between rounded border border-[#fae2be] bg-[#fef6eb] p-2 text-[11px] text-[#78460e]"
+                >
+                  <span>1 pending organiser invitation: <em>Kavita Aunty</em></span>
+                  <span class="text-[10px] font-semibold">Expires in 24h</span>
+                </div>
+              </div>
+
+              <div class="mt-4 border-t border-[#f0ebe6] pt-3">
+                <p class="text-center text-[11px] text-[#79747e]">
+                  Organisers manage operations without deletion/role rights.
+                </p>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: EMPTY & EARLY SETUP STATE          -->
+        <!-- ========================================== -->
+        <div id="viewEmptySetup" class="mx-auto my-auto hidden w-full max-w-4xl p-6 sm:p-10">
+          <div
+            class="rounded-2xl border border-[#e7e0dc] bg-white p-8 text-center shadow-sm sm:p-12"
+          >
+            <div
+              class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#faeee8] text-[#4a2835]"
+            >
+              <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                />
+              </svg>
+            </div>
+
+            <span class="text-xs font-semibold tracking-wider text-[#9e5a3f] uppercase"
+              >Welcome to Lifafa</span
+            >
+            <h2 class="mt-1 mb-2 font-serif text-3xl font-medium text-[#1c1b1f]">
+              Let’s bring your wedding plan together.
+            </h2>
+            <p class="mx-auto mb-8 max-w-lg text-sm font-normal text-[#49454f]">
+              Take one thoughtful step at a time. Lifafa guides you through scheduling rituals,
+              inviting elders, tracking cash blessings, and coordinating your families calmly.
+            </p>
+
+            <!-- Guided Setup Sequence (Without forcing fixed arbitrary quotas) -->
+            <div
+              class="mx-auto mb-8 grid max-w-2xl grid-cols-1 gap-3.5 text-left sm:grid-cols-2 md:grid-cols-3"
+            >
+              <div
+                class="relative rounded-xl border border-[#4a2835] bg-[#faeee8]/40 p-4 shadow-xs"
+              >
+                <span class="text-[10px] font-bold text-[#4a2835] uppercase">Step 01 · Next</span>
+                <p class="mt-0.5 text-sm font-semibold text-[#1c1b1f]">Add your first event</p>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  Start with the Vivah, Sangeet, or Haldi ceremony.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-[#e7e0dc] bg-[#fbf8ff] p-4">
+                <span class="text-[10px] font-semibold text-[#79747e] uppercase">Step 02</span>
+                <p class="mt-0.5 text-sm font-medium text-[#1c1b1f]">
+                  Invite your partner or organiser
+                </p>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  Share duties with siblings or trusted planners.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-[#e7e0dc] bg-[#fbf8ff] p-4">
+                <span class="text-[10px] font-semibold text-[#79747e] uppercase">Step 03</span>
+                <p class="mt-0.5 text-sm font-medium text-[#1c1b1f]">Add planning tasks</p>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  Organize vendor advances and attire trials.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-[#e7e0dc] bg-[#fbf8ff] p-4">
+                <span class="text-[10px] font-semibold text-[#79747e] uppercase">Step 04</span>
+                <p class="mt-0.5 text-sm font-medium text-[#1c1b1f]">Set wedding budget</p>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  Enter target ceiling in comfortable Lakhs.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-[#e7e0dc] bg-[#fbf8ff] p-4">
+                <span class="text-[10px] font-semibold text-[#79747e] uppercase">Step 05</span>
+                <p class="mt-0.5 text-sm font-medium text-[#1c1b1f]">Add families</p>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  Group relatives by household for clean WhatsApp RSVP.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-[#e7e0dc] bg-[#fbf8ff] p-4">
+                <span class="text-[10px] font-semibold text-[#79747e] uppercase">Step 06</span>
+                <p class="mt-0.5 text-sm font-medium text-[#1c1b1f]">Publish your invitation</p>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  Generate your ceremonial digital envelope pass.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onclick="setState('active')"
+              class="inline-flex items-center gap-2 rounded-lg bg-[#4a2835] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#381c26]"
+            >
+              <span>Add first event</span>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14 5l7 7m0 0l-7 7m7-7H3"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: PARTIAL SECTION ERROR & STALE      -->
+        <!-- ========================================== -->
+        <div id="viewSectionError" class="mx-auto my-auto hidden w-full max-w-4xl space-y-4 p-6">
+          <div class="rounded-xl border border-[#ffb4ab] bg-white p-6 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="rounded-full bg-[#ffdad6] p-2 text-[#ba1a1a]">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-[#1c1b1f]">
+                  Could not synchronize RSVP totals
+                </h3>
+                <p class="mt-1 text-xs text-[#79747e]">
+                  A brief network disruption prevented fetching the latest household responses from
+                  Udaipur and Jaipur. Other dashboard features remain unaffected.
+                </p>
+                <div class="mt-4 flex items-center gap-3">
+                  <button
+                    onclick="setState('active')"
+                    class="rounded bg-[#4a2835] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#381c26]"
+                  >
+                    Try again
+                  </button>
+                  <span class="text-xs text-[#79747e]"
+                    >Showing cached data from 12 minutes ago</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT STATE CONTROLLER                -->
+    <!-- ========================================== -->
+    <script>
+      let currentRole = 'admin'
+      let currentState = 'active'
+      let isCompactText = false
+      let isSidebarCollapsed = false
+
+      function setRole(role) {
+        currentRole = role
+        const btnAdmin = document.getElementById('btnRoleAdmin')
+        const btnOrganiser = document.getElementById('btnRoleOrganiser')
+        const userDisplay = document.getElementById('userNameDisplay')
+        const userRoleBadge = document.getElementById('userRoleBadge')
+        const userAvatar = document.getElementById('userAvatar')
+        const navSettingsContainer = document.getElementById('navSettingsContainer')
+        const teamManageAdminAction = document.getElementById('teamManageAdminAction')
+        const deletionActionsAdmin = document.getElementById('deletionActionsAdmin')
+        const deletionNoticeOrganiser = document.getElementById('deletionNoticeOrganiser')
+        const btnArchiveSettings = document.getElementById('btnArchiveSettings')
+
+        if (role === 'admin') {
+          btnAdmin.className =
+            'px-2.5 py-1 rounded text-[11px] font-medium transition bg-[#fbf8ff] text-[#381c26]'
+          btnOrganiser.className =
+            'px-2.5 py-1 rounded text-[11px] font-medium transition text-neutral-300 hover:text-white'
+          userDisplay.textContent = 'Priya Sharma'
+          userRoleBadge.textContent = 'Admin'
+          userAvatar.textContent = 'PS'
+          if (navSettingsContainer) navSettingsContainer.classList.remove('hidden')
+          if (teamManageAdminAction) teamManageAdminAction.classList.remove('hidden')
+          if (deletionActionsAdmin) deletionActionsAdmin.classList.remove('hidden')
+          if (deletionNoticeOrganiser) deletionNoticeOrganiser.classList.add('hidden')
+          if (btnArchiveSettings) btnArchiveSettings.classList.remove('hidden')
+        } else {
+          btnAdmin.className =
+            'px-2.5 py-1 rounded text-[11px] font-medium transition text-neutral-300 hover:text-white'
+          btnOrganiser.className =
+            'px-2.5 py-1 rounded text-[11px] font-medium transition bg-[#fbf8ff] text-[#381c26]'
+          userDisplay.textContent = 'Neha Sharma'
+          userRoleBadge.textContent = 'Organiser'
+          userAvatar.textContent = 'NS'
+          // Organisers cannot manage role settings or delete/archive celebrations
+          if (navSettingsContainer) navSettingsContainer.classList.add('hidden')
+          if (teamManageAdminAction) teamManageAdminAction.classList.add('hidden')
+          if (deletionActionsAdmin) deletionActionsAdmin.classList.add('hidden')
+          if (deletionNoticeOrganiser) deletionNoticeOrganiser.classList.remove('hidden')
+          if (btnArchiveSettings) btnArchiveSettings.classList.add('hidden')
+        }
+      }
+
+      function setState(state) {
+        currentState = state
+        const viewActive = document.getElementById('viewActiveDashboard')
+        const viewEmpty = document.getElementById('viewEmptySetup')
+        const viewError = document.getElementById('viewSectionError')
+        const bannerDeletion = document.getElementById('bannerDeletion')
+        const bannerArchived = document.getElementById('bannerArchived')
+        const bannerStale = document.getElementById('bannerStale')
+
+        // Reset all buttons
+        ;['Active', 'Empty', 'Archived', 'Deletion', 'Error'].forEach((name) => {
+          const btn = document.getElementById('btnState' + name)
+          if (btn)
+            btn.className =
+              'px-2.5 py-1 rounded text-[11px] font-medium transition text-neutral-300 hover:text-white'
+        })
+        const activeBtn = document.getElementById(
+          'btnState' + state.charAt(0).toUpperCase() + state.slice(1),
+        )
+        if (activeBtn)
+          activeBtn.className =
+            'px-2.5 py-1 rounded text-[11px] font-medium bg-[#4a2835] text-white'
+
+        // Hide all dynamic banners
+        bannerDeletion.classList.add('hidden')
+        bannerArchived.classList.add('hidden')
+        bannerStale.classList.add('hidden')
+
+        // Reset views
+        viewActive.classList.add('hidden')
+        viewEmpty.classList.add('hidden')
+        viewError.classList.add('hidden')
+
+        if (state === 'active') {
+          viewActive.classList.remove('hidden')
+        } else if (state === 'empty') {
+          viewEmpty.classList.remove('hidden')
+        } else if (state === 'archived') {
+          viewActive.classList.remove('hidden')
+          bannerArchived.classList.remove('hidden')
+        } else if (state === 'deletion') {
+          viewActive.classList.remove('hidden')
+          bannerDeletion.classList.remove('hidden')
+        } else if (state === 'error') {
+          viewActive.classList.remove('hidden')
+          bannerStale.classList.remove('hidden')
+          viewError.classList.remove('hidden')
+        }
+      }
+
+      function toggleQuickMenu() {
+        const menu = document.getElementById('quickMenuDropdown')
+        const btn = document.getElementById('btnQuickAdd')
+        const isHidden = menu.classList.contains('hidden')
+        if (isHidden) {
+          menu.classList.remove('hidden')
+          btn.setAttribute('aria-expanded', 'true')
+        } else {
+          menu.classList.add('hidden')
+          btn.setAttribute('aria-expanded', 'false')
+        }
+      }
+
+      function toggleDensity() {
+        isCompactText = !isCompactText
+        const btn = document.getElementById('btnDensity')
+        if (isCompactText) {
+          document.body.classList.add('text-lg')
+          btn.textContent = 'Aa Text: Large (Accessible)'
+        } else {
+          document.body.classList.remove('text-lg')
+          btn.textContent = 'Aa Text: Regular'
+        }
+      }
+
+      function toggleSidebarCollapse() {
+        const sidebar = document.getElementById('mainSidebar')
+        const labels = sidebar.querySelectorAll('.sidebar-label')
+        isSidebarCollapsed = !isSidebarCollapsed
+
+        if (isSidebarCollapsed) {
+          sidebar.classList.remove('md:w-64')
+          sidebar.classList.add('md:w-20')
+          labels.forEach((l) => l.classList.add('hidden'))
+        } else {
+          sidebar.classList.remove('md:w-20')
+          sidebar.classList.add('md:w-64')
+          labels.forEach((l) => l.classList.remove('hidden'))
+        }
+      }
+
+      function toggleMobileSidebar() {
+        const sidebar = document.getElementById('mainSidebar')
+        sidebar.classList.toggle('hidden')
+      }
+
+      // Close quick add menu when clicking outside
+      document.addEventListener('click', function (e) {
+        const menu = document.getElementById('quickMenuDropdown')
+        const btn = document.getElementById('btnQuickAdd')
+        if (menu && !menu.contains(e.target) && !btn.contains(e.target)) {
+          menu.classList.add('hidden')
+          btn.setAttribute('aria-expanded', 'false')
+        }
+      })
+    </script>
+  </body>
+</html>
