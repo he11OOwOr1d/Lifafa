@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Brand } from '@/components/ui/brand'
 import { Glyph } from '@/components/ui/icons'
+import { DemoRsvpChoice } from '@/components/landing/demo-rsvp-choice'
 
 const fragments = [
   [
@@ -243,21 +244,30 @@ export function LandingPage() {
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
           <Brand href="/" />
           <nav aria-label="Main navigation" className="hidden items-center gap-10 md:flex">
-            <span className="text-plum/70 text-[13px] font-medium tracking-[0.16em] uppercase">
-              Product
-            </span>
             <a
               href="#how-it-works"
               className="text-plum/70 hover:text-plum text-[13px] font-medium tracking-[0.16em] uppercase transition-colors"
             >
+              Product
+            </a>
+            <a
+              href="#journey"
+              className="text-plum/70 hover:text-plum text-[13px] font-medium tracking-[0.16em] uppercase transition-colors"
+            >
               How it works
             </a>
-            <span className="text-plum/70 text-[13px] font-medium tracking-[0.16em] uppercase">
+            <a
+              href="#family-portal"
+              className="text-plum/70 hover:text-plum text-[13px] font-medium tracking-[0.16em] uppercase transition-colors"
+            >
               For families
-            </span>
-            <span className="text-plum/70 text-[13px] font-medium tracking-[0.16em] uppercase">
+            </a>
+            <a
+              href="#photo-demo"
+              className="text-plum/70 hover:text-plum text-[13px] font-medium tracking-[0.16em] uppercase transition-colors"
+            >
               Memories
-            </span>
+            </a>
           </nav>
           <div className="flex items-center gap-6">
             <Link
@@ -267,8 +277,8 @@ export function LandingPage() {
               Sign in
             </Link>
             <Link
-              href="/sign-in"
-              className="bg-plum text-surface hover:bg-plum-deep inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-medium tracking-wider shadow-sm transition-all"
+              href="/sign-up"
+              className="bg-plum text-white hover:bg-plum-deep inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-medium tracking-wider shadow-sm transition-all"
             >
               Start planning free
             </Link>
@@ -335,7 +345,7 @@ function Hero() {
           </p>
 
           <div className="mt-8 flex w-full flex-wrap items-center gap-4 sm:w-auto">
-            <Link href="/sign-in" className="btn-primary px-7 py-3.5">
+            <Link href="/sign-up" className="btn-primary px-7 py-3.5">
               Open Your Wedding Lifafa
               <Glyph name="arrowForward" className="size-[18px]" />
             </Link>
@@ -735,7 +745,10 @@ function CoreArchitecture() {
 
 function Journey() {
   return (
-    <section className="bg-surface-warm border-border-strong/40 border-t py-16 md:py-24">
+    <section
+      id="journey"
+      className="bg-surface-warm border-border-strong/40 scroll-mt-20 border-t py-16 md:py-24"
+    >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <div className="mb-14 max-w-2xl">
           <span className="text-plum border-plum/20 bg-surface inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold tracking-widest uppercase">
@@ -792,10 +805,10 @@ function Journey() {
               across generations.
             </p>
           </div>
-          <span className="text-plum flex items-center gap-2 text-sm font-semibold">
+          <Link href="/sign-up" className="text-plum flex items-center gap-2 text-sm font-semibold">
             Explore Workspace
             <Glyph name="arrowForward" className="size-4" />
-          </span>
+          </Link>
         </div>
       </div>
     </section>
@@ -804,7 +817,10 @@ function Journey() {
 
 function Demonstrations() {
   return (
-    <section className="mx-auto w-full max-w-7xl space-y-10 px-6 py-16 sm:px-8 md:py-24 lg:px-12">
+    <section
+      id="photo-demo"
+      className="mx-auto w-full max-w-7xl space-y-10 px-6 py-16 sm:px-8 md:py-24 lg:px-12"
+    >
       <div className="max-w-2xl">
         <span className="text-plum border-plum/20 bg-surface inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold tracking-widest uppercase">
           <span className="bg-teal size-1.5 rounded-full" aria-hidden="true" />
@@ -961,10 +977,10 @@ function HouseholdPassCard() {
           ))}
         </div>
       </div>
-      <button type="button" className="btn-primary mt-4 w-full py-3">
+      <Link href="/sign-up" className="btn-primary mt-4 w-full py-3">
         <Glyph name="editCalendar" className="size-[18px]" />
-        Update Family RSVP
-      </button>
+        Create an RSVP link
+      </Link>
     </div>
   )
 }
@@ -1016,9 +1032,9 @@ function PhotoStreamCard() {
             Table QR Standee Ready — High-res printable cards generated for 40 tables
           </p>
         </div>
-        <button type="button" className="btn-secondary shrink-0 px-3 py-1.5 text-[11px]">
-          Download Suite
-        </button>
+        <Link href="/sign-up" className="btn-secondary shrink-0 px-3 py-1.5 text-[11px]">
+          Create a photo album
+        </Link>
       </div>
     </div>
   )
@@ -1026,7 +1042,10 @@ function PhotoStreamCard() {
 
 function ElderSanman() {
   return (
-    <section className="bg-surface-warm border-border-strong/40 border-t py-16 md:py-24">
+    <section
+      id="family-portal"
+      className="bg-surface-warm border-border-strong/40 border-t py-16 md:py-24"
+    >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <div className="mb-14 max-w-2xl">
           <span className="text-plum border-plum/20 bg-surface inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold tracking-widest uppercase">
@@ -1090,22 +1109,7 @@ function ElderSanman() {
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-2.5">
-                  <button
-                    type="button"
-                    className="bg-plum flex w-full items-center justify-between rounded-xl px-5 py-4 text-base font-semibold text-white"
-                  >
-                    हम पहुँच रहे हैं (Attending with Love)
-                    <Glyph name="checkCircle" className="size-6" />
-                  </button>
-                  <button
-                    type="button"
-                    className="border-border-strong text-ink flex w-full items-center justify-between rounded-xl border px-5 py-3.5 text-sm font-medium"
-                  >
-                    आशीर्वाद भेज रहे हैं (Sending Blessings)
-                    <Glyph name="favoriteBorder" className="size-5" />
-                  </button>
-                </div>
+                <DemoRsvpChoice />
 
                 <div className="bg-surface-low mt-4 flex items-center justify-between rounded-lg px-3.5 py-3">
                   <div className="flex items-center gap-3">
@@ -1194,7 +1198,7 @@ function FinalCta() {
             grace to every plan, RSVP, and cherished memory.
           </p>
           <div className="mt-8 flex flex-col flex-wrap items-center justify-center gap-4 sm:flex-row">
-            <Link href="/sign-in" className="btn-primary px-8 py-4">
+            <Link href="/sign-up" className="btn-primary px-8 py-4">
               Open your wedding Lifafa free
               <Glyph name="arrowForward" className="size-[18px]" />
             </Link>
@@ -1232,21 +1236,31 @@ function SiteFooter() {
                 <span className="text-ink-subtle text-xs font-semibold tracking-wider uppercase">
                   {heading}
                 </span>
-                {links.map((link) =>
-                  link === 'How it works' ? (
-                    <a
+                {links.map((link) => {
+                  const destinations: Record<string, string> = {
+                    Product: '#how-it-works',
+                    'How it works': '#journey',
+                    'For families': '#family-portal',
+                    Photos: '#photo-demo',
+                    'Sign in': '/sign-in',
+                    'Start planning free': '/sign-up',
+                  }
+                  const destination = destinations[link]
+
+                  return destination ? (
+                    <Link
                       key={link}
-                      href="#how-it-works"
+                      href={destination}
                       className="text-ink-muted hover:text-ink text-[13px] transition-colors"
                     >
                       {link}
-                    </a>
+                    </Link>
                   ) : (
                     <span key={link} className="text-ink-muted text-[13px]">
                       {link}
                     </span>
-                  ),
-                )}
+                  )
+                })}
               </div>
             ))}
           </div>

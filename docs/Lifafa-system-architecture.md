@@ -30,7 +30,7 @@ The architecture must:
 | Database                  | MongoDB Atlas managed cluster                                           |
 | MongoDB access            | Mongoose                                                                |
 | Runtime validation        | Zod                                                                     |
-| Member authentication     | Auth.js email magic links with database-backed sessions                 |
+| Member authentication     | Auth.js email/password credentials with JWT sessions                    |
 | Transactional email       | Resend                                                                  |
 | Guest invitation email    | Resend, selected batches of up to 25, orchestrated through Inngest      |
 | Object storage            | Cloudflare R2                                                           |
@@ -273,22 +273,20 @@ This is a separation guideline, not a requirement to create empty files or exces
 
 ### 7.1 Member authentication
 
-Authenticated members use Auth.js with email magic links and database-backed sessions.
+Authenticated members currently use Auth.js Credentials with email/password and JWT sessions. Passwords are scrypt-hashed before persistence. Outbound mail is disabled, so an account email is not verified by this flow.
 
 Flow:
 
 ```text
-Member requests sign-in
-  → Normalize and rate-limit email request
-  → Auth.js creates one-time verification token
-  → Resend sends magic link immediately
-  → Member opens link
-  → Auth.js verifies one-time token and email ownership
-  → Database session is created
+Member creates account or requests sign-in
+  → Normalize email and rate-limit account attempts
+  → Signup stores a scrypt password hash in MongoDB
+  → Auth.js verifies the submitted password
+  → Auth.js issues a signed JWT session cookie
   → Application resolves membership and tenant context
 ```
 
-A successfully used magic link establishes that the member controls that email address. Separate “verified” and “unverified but logged-in” member states are not needed for magic-link authentication.
+This flow does not prove control of the email address. Keep `emailVerified` null. Do not enable email-based account recovery or member-invitation acceptance until an email verification channel is restored or replaced by another verified factor.
 
 ### 7.2 Wedding-member invitation acceptance
 
@@ -297,10 +295,9 @@ Member invitations must be bound to the exact normalized invited email.
 ```text
 Admin creates member invitation
   → Invitation stores wedding, role, normalized email, expiry, status
-  → Resend sends member invitation immediately
-  → Recipient opens invitation link
-  → Recipient signs in/verifies through Auth.js
-  → Application compares verified session email with invited email
+  → An outbound email provider sends the member invitation (currently disabled)
+  → Recipient signs in through Auth.js
+  → Application compares session email with invited email only after email verification is implemented
   → Application re-checks invitation validity and one-active-wedding rule
   → Membership is created atomically
   → Invitation becomes accepted
@@ -309,7 +306,7 @@ Admin creates member invitation
 Rules:
 
 - The invitation token identifies a pending invitation but does not authenticate the recipient.
-- A verified account with a different email cannot accept it.
+- Invitation acceptance remains unavailable while accounts cannot prove control of their email address.
 - Member invitation emails are not delayed in a batch queue.
 - Acceptance revalidates expiry, status, role, email, last-Admin rules where relevant, and active-wedding constraints.
 - Concurrent acceptance must create at most one membership.
@@ -324,7 +321,7 @@ Rules:
 
 ### 7.4 Why not fully custom authentication
 
-Auth.js provides established handling for verification tokens, sessions, cookies, and provider integration. Application-specific membership and tenant authorization remain custom, but Sutriva should not invent authentication cryptography or token/session protocols.
+Auth.js provides established handling for credentials callbacks and signed session cookies. Password hashing is handled with Node's scrypt implementation; application-specific membership and tenant authorization remain custom. Avoid inventing custom session or token protocols.
 
 ## 8. Multi-tenancy architecture
 
@@ -581,7 +578,7 @@ Recommended initial request-size defaults, to validate during implementation:
 
 - General JSON/form API body: 1 MB maximum.
 - CSV import: 5 MB maximum plus a row-count limit.
-- Magic-link/member invitation body: small fixed schema only.
+- Member invitation body: small fixed schema only.
 - RSVP body: small fixed schema only.
 - Images bypass the Next.js request body and upload directly to R2 through short-lived signed upload authorization.
 
@@ -591,17 +588,16 @@ Every limit must be enforced before expensive parsing or processing where the ru
 
 ### 13.1 Provider
 
-Resend sends:
+Resend is reserved for future transactional email workflows:
 
-- Auth.js magic links.
 - Wedding-member invitations.
 - Optional selected guest invitation batches.
 
-Domain verification and sender identity must be configured before production-quality testing.
+The current authentication flow does not send email or verify account email addresses. Domain verification and sender identity will be required before enabling email workflows.
 
 ### 13.2 Immediate security emails
 
-Magic links and member invitations are sent immediately. They are not grouped into guest-style batches because delayed authentication creates poor UX and unnecessary security complexity.
+Member invitations, when enabled, must be sent immediately. They are not grouped into guest-style batches. Password reset and email verification are unavailable while authentication email is disabled.
 
 Requirements:
 
@@ -980,8 +976,8 @@ Document dataset, environment, p50/p95, throughput, error rate, and bottlenecks.
 
 ## 23. Security architecture checklist
 
-- Auth.js magic-link authentication for members.
-- Exact verified-email member invitation binding.
+- Auth.js email/password authentication for members; email verification is pending a delivery mechanism.
+- Verified-email member invitation binding, once email verification is implemented.
 - Secure session cookies.
 - Wedding-derived tenant context.
 - Tenant-scoped repositories.
@@ -1008,7 +1004,7 @@ Document dataset, environment, p50/p95, throughput, error rate, and bottlenecks.
 
 The reference proposal was useful, with these refinements:
 
-- Use **Auth.js database sessions**, not a fully custom session-auth system.
+- Use **Auth.js JWT sessions** for the current password credentials flow.
 - Use **Inngest** for durable guest-email and media workflows, not a home-grown MongoDB polling queue.
 - MongoDB still stores email batch/message status as authoritative application state.
 - Use **Upstash Redis** only for distributed rate limiting.
@@ -1025,9 +1021,9 @@ The reference proposal was useful, with these refinements:
 - MongoDB Atlas with Mongoose and Zod.
 - Wedding as tenant.
 - Tenant context derived server-side from session/membership.
-- Auth.js email magic links and database sessions.
-- Exact verified-email member invitation acceptance.
-- Resend for immediate member/auth email.
+- Auth.js email/password credentials and JWT sessions.
+- Member invitation acceptance requires a future verified-email mechanism.
+- Resend for future transactional and guest invitation email.
 - Optional guest invitation email batches of up to 25.
 - Inngest for media/email/deletion workflows.
 - Cloudflare R2 for direct image storage.

@@ -2,13 +2,15 @@
 
 Lifafa is an India-first wedding-planning application for couples, trusted organisers, and accountless family contacts. **Lifafa is the authoritative product name**; older source documents may retain historical working names without changing their technical meaning.
 
-This repository currently contains the production-oriented Next.js scaffold and three design-approved, provider-free surfaces:
+This repository currently contains the Next.js app scaffold, three design-approved surfaces, and the first account flow:
 
 - `/` — landing page
-- `/sign-in` — authentication presentation and validation preview
-- `/app` — dashboard preview using typed fixture data
+- `/sign-in` and `/sign-up` — email/password sign-in and account creation backed by Auth.js and MongoDB
+- `/onboarding` — authenticated wedding setup
+- `/onboarding/success` — saved wedding summary for members
+- `/app` — redirects existing links to the wedding summary; the dashboard is not displayed
 
-No provider, database, authentication session, or product API is connected yet.
+MongoDB stores users and scrypt password hashes. Auth.js issues signed JWT sessions in secure cookies. Password signup does not verify email, and email-based password recovery is unavailable. Member invitation APIs remain implemented; acceptance verifies the exact signed-in email before creating membership. Email ownership is established for invited members by confirming their single-use email link. Wedding creation and initial Admin membership are implemented; other tenant-scoped product APIs remain unimplemented.
 
 ## Design sources
 
@@ -20,7 +22,7 @@ The supplied Stitch packages are the visual authority and remain unchanged:
 
 Each contains `DESIGN.md`, `code.html`, and `screen.png`. Production components adapt their visual and interaction intent into accessible React without CDN Tailwind, remote icons, or copied prototype scripts.
 
-**Design gate:** do not create a product page until its Stitch design and functional slice are approved. Dashboard labels for Events, Tasks, Budget, Families & RSVP, Invitation, Photos, and Settings are intentionally non-interactive because those page designs do not exist yet.
+**Design gate:** do not create a product page until its Stitch design and functional slice are approved. The dashboard React components and Stitch package are retained as design references, but the dashboard route no longer renders them.
 
 ## Prerequisites
 
@@ -47,7 +49,7 @@ pnpm build
 pnpm test:e2e
 ```
 
-Copy `.env.example` to a local ignored file only when an implemented feature needs configuration. Never commit secrets.
+`.env.local` is git-ignored. The local setup currently uses the MongoDB values supplied in `atlas-credentials.env`; keep both files out of version control. Password authentication requires `MONGODB_URI`, `MONGODB_DB_NAME`, and `AUTH_SECRET`. Never commit secrets.
 
 ## Architecture
 
@@ -98,16 +100,41 @@ Fonts load through `next/font`; external prototype assets are not hotlinked.
 
 ## First functional slice
 
-The next slice is verified email sign-in → atomic draft Wedding/Admin membership creation → server-derived tenant context → approved dashboard. MongoDB Atlas, Mongoose, Zod, Auth.js, Resend, Upstash Redis, and Sentry are deferred until that slice. Wedding creation UI remains blocked until its Stitch design exists.
+Email/password signup/sign-in and MongoDB-backed password hashes are implemented. Standalone signup does not verify email; accepting a member invitation does. Onboarding creates a draft wedding and Admin membership in one MongoDB transaction. A partial unique membership index enforces one active wedding per user. Users without an active wedding enter onboarding; existing members see their wedding summary. Wedding title, names, date, and city are persisted. The onboarding and ceremonial success screens follow Stitch project 4568375254183970834, screens 0ec66b971bac4e06a057260f93d373c0 and 0aa840bf816848898402cbbf640fdeaf.
 
 ## Deferred providers and dependencies
 
-- Auth.js, MongoDB adapter, MongoDB driver, Mongoose, Zod
-- Resend
-- Upstash Redis and rate limiting
+- Zod
+- Upstash Redis for distributed rate limiting (current auth uses a MongoDB-backed limiter)
 - Sentry
 - Inngest
 - Cloudflare R2 SDK and image processing
 - QR, CSV, OpenAPI, and k6 tooling
 
 See `docs/` for product, architecture, database, and API decisions.
+
+## Member invitations
+
+The wedding summary navbar opens a Wedding members dialog where Admins invite an Admin or Organiser. Organisers can view the team but cannot invite members. Invitations expire after 24 hours and can be accepted once, by the exact invited account.
+
+The email link opens `/join` with wedding, inviter, and assigned-role details. New invitees enter their name and a password directly on that page. The invitation registration endpoint atomically creates their account, verifies email ownership through the token, creates wedding membership with the invitation’s role, and consumes the invitation. The browser then signs them in and opens the wedding summary. Existing users enter their existing password and accept the invitation; existing account passwords are never overwritten. A different signed-in account must switch to the invited account. Invited names appear in the member list.
+
+The email and role are read from the stored invitation, never trusted from the form. Preview uses a rate-limited POST with a token in the body and a no-store response; previews and GET requests never accept invitations. Registration requires a same-origin request and a transaction-capable MongoDB deployment. The unique active-membership index still enforces one active wedding per user.
+
+Invitations use Nodemailer with authenticated SMTP. Copy the SMTP settings from `.env.example` into `.env.local`, then configure:
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your-email@gmail.com
+SMTP_PASSWORD=your-google-app-password
+SMTP_FROM="Lifafa <your-email@gmail.com>"
+APP_BASE_URL=http://localhost:3000
+```
+
+For Gmail, enable 2-Step Verification and create an [app password](https://myaccount.google.com/apppasswords). Use that password for `SMTP_PASSWORD`, and use the same Gmail address for `SMTP_USER` and `SMTP_FROM`. App passwords may be unavailable under some Google account or Workspace policies. See [Nodemailer’s Gmail guide](https://nodemailer.com/usage/using-gmail/). Restart the development server after updating environment settings. Previous `AUTH_RESEND_KEY` and `AUTH_EMAIL_FROM` settings can be removed; they are no longer used.
+
+Other SMTP providers work with the same settings. Port 465 uses `SMTP_SECURE=true`; port 587 uses `SMTP_SECURE=false` with mandatory STARTTLS. TLS certificate verification stays enabled. Provider sending limits and sender policies still apply. Set `APP_BASE_URL` to your externally reachable app URL before inviting people on other devices; localhost links work only on the machine running the app.
+
+Failed sends appear in invitation history. Send a new invitation to retry. A successful send means the SMTP server accepted the message, not that inbox delivery is confirmed. SMTP has no provider idempotency key, so an interrupted connection after acceptance can leave delivery uncertain. Invitation acceptance remains single-use, tied to the invited account, and expires after 24 hours. Changing or removing existing members remains deferred.

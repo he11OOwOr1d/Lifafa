@@ -16,6 +16,7 @@
 # local environment
 .env*
 !.env.example
+/atlas-credentials.env
 
 # deployment
 .vercel

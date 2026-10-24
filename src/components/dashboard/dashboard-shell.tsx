@@ -1,4 +1,6 @@
+import type { WeddingSummary } from '@/lib/weddings'
 import Link from 'next/link'
+import { MemberPanel } from '@/components/members/member-panel'
 import { BrandAtelier } from '@/components/ui/brand'
 import { PinIcon } from '@/components/ui/icons'
 import { DashboardOverview } from './dashboard-overview'
@@ -12,7 +14,13 @@ const navItems = [
   { label: 'Photos', meta: '284', urgent: false },
 ] as const
 
-export function DashboardShell() {
+export function DashboardShell({
+  wedding,
+  email = '',
+}: {
+  wedding?: WeddingSummary | null
+  email?: string
+}) {
   return (
     <div className="bg-surface flex min-h-screen flex-col">
       <a className="skip-link" href="#dashboard-content">
@@ -47,10 +55,16 @@ export function DashboardShell() {
                   Active
                 </span>
               </div>
-              <p className="display text-plum text-sm font-semibold">Priya &amp; Arjun</p>
+              <p className="display text-plum text-sm font-semibold">
+                {wedding ? `${wedding.brideName} & ${wedding.groomName}` : 'Wedding preview'}
+              </p>
               <p className="text-ink-subtle mt-1 flex items-center gap-1 text-[11px]">
                 <PinIcon />
-                Jaipur · 14–16 Feb 2027
+                {wedding
+                  ? [wedding.city, wedding.weddingDate || 'Date to be decided']
+                      .filter(Boolean)
+                      .join(' · ')
+                  : 'Preview'}
               </p>
             </div>
           </div>
@@ -99,8 +113,12 @@ export function DashboardShell() {
                   NS
                 </span>
                 <div className="min-w-0">
-                  <p className="text-ink-strong truncate text-xs font-semibold">Neha Sharma</p>
-                  <p className="text-ink-subtle text-[10px]">Organiser · Couple</p>
+                  <p className="text-ink-strong truncate text-xs font-semibold">
+                    {email || 'Account'}
+                  </p>
+                  <p className="text-ink-subtle text-[10px]">
+                    {wedding?.role === 'ADMIN' ? 'Admin' : 'Manager'}
+                  </p>
                 </div>
               </div>
               <span aria-hidden="true" className="text-ink-subtle text-xs">
@@ -111,7 +129,8 @@ export function DashboardShell() {
         </aside>
 
         <main id="dashboard-content" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <DashboardOverview />
+          <MemberPanel />
+          <DashboardOverview wedding={wedding ?? null} role={wedding?.role || 'ORGANISER'} />
         </main>
       </div>
 

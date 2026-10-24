@@ -201,7 +201,7 @@ All permissions must be enforced server-side.
 
 ### FR-01 Authentication
 
-Support email magic-link registration/sign-in, sign-out, expired/used-link handling, authenticated sessions, manager invitation acceptance, and access revocation. Guest authentication and phone OTP are excluded.
+Support email/password registration and sign-in, sign-out, and authenticated sessions. Outbound email and email verification are disabled in the current implementation; account email ownership is therefore unverified, and email-dependent recovery or invitation acceptance must remain unavailable. Guest authentication and phone OTP are excluded.
 
 ### FR-02 Active-wedding membership
 
@@ -403,7 +403,7 @@ Admin can export structured wedding, event, task, expense, family, assignment, a
 
 ### Authenticated
 
-1. Sign-in/magic-link result.
+1. Email/password sign-in result.
 2. Create/join wedding.
 3. Dashboard.
 4. Archived weddings/read-only detail.

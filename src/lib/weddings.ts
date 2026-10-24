@@ -1,0 +1,56 @@
+import { ObjectId } from 'mongodb'
+import clientPromise from '@/lib/mongodb'
+
+export type WeddingSummary = {
+  role?: 'ADMIN' | 'ORGANISER'
+  title: string
+  brideName: string
+  groomName: string
+  weddingDate: string | null
+  city: string
+}
+
+let indexes: Promise<unknown> | undefined
+export async function weddingDatabase() {
+  const client = await clientPromise
+  const db = client.db(process.env['MONGODB_DB_NAME'] || 'lifafa')
+  indexes ??= Promise.all([
+    db.collection('weddingMemberships').createIndex(
+      { userId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { occupiesActiveSlot: true },
+        name: 'one_active_wedding_per_user',
+      },
+    ),
+    db.collection('weddingMemberships').createIndex({ weddingId: 1, userId: 1 }, { unique: true }),
+  ]).catch((error) => {
+    indexes = undefined
+    throw error
+  })
+  await indexes
+  return { client, db }
+}
+
+export async function currentWedding(userId: string): Promise<WeddingSummary | null> {
+  if (!ObjectId.isValid(userId)) return null
+  const { db } = await weddingDatabase()
+  const membership = await db
+    .collection('weddingMemberships')
+    .findOne({ userId: new ObjectId(userId), status: 'ACTIVE', occupiesActiveSlot: true })
+  if (!membership) return null
+  const wedding = await db
+    .collection('weddings')
+    .findOne({ _id: membership['weddingId'], lifecycle: { $in: ['DRAFT', 'ACTIVE'] } })
+  if (!wedding) return null
+  return {
+    role: membership['role'],
+    title: wedding['title'],
+    brideName: wedding['couple'].brideName,
+    groomName: wedding['couple'].groomName,
+    weddingDate: wedding['startDate'] ? wedding['startDate'].toISOString().slice(0, 10) : null,
+    city: wedding['primaryCity']?.displayName || '',
+  }
+}
+
+export { validateWedding } from './wedding-validation'

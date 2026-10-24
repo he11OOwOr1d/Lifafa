@@ -142,7 +142,7 @@ There is deliberately no `familyMembers` or individual `guests` collection in V1
 
 ## 4. Auth.js collections
 
-Use Auth.js adapter-compatible collections while controlling indexes through migrations.
+Keep Auth.js-compatible user identity fields while managing user records and indexes in the identity infrastructure. The current Credentials flow does not use a database adapter.
 
 ### 4.1 `users`
 
@@ -152,7 +152,8 @@ Use Auth.js adapter-compatible collections while controlling indexes through mig
   name?: string
   email: string
   emailCanonical: string
-  emailVerified: Date
+  emailVerified: Date | null
+  passwordHash: string
   image?: string
   preferences: {
     textSize: 'STANDARD' | 'LARGE'
@@ -168,7 +169,7 @@ Indexes:
 
 - Unique `{ emailCanonical: 1 }`.
 
-A user is verified because account access is established through a successfully consumed magic link.
+The current password-only implementation leaves `emailVerified` null. Possession of a password does not prove control of the email address. Email-dependent recovery and member-invitation acceptance must remain unavailable until a separate email-verification mechanism is implemented.
 
 ### 4.2 `accounts`
 
@@ -176,23 +177,11 @@ Retain Auth.js-compatible fields for future provider support. Index:
 
 - Unique `{ provider: 1, providerAccountId: 1 }`.
 
-### 4.3 `sessions`
+### 4.3 Sessions
 
-```ts
-{
-  sessionToken: string
-  userId: ObjectId
-  expires: Date
-}
-```
+The current Credentials provider uses Auth.js JWT sessions in secure cookies; MongoDB does not store session documents for this flow. Revisit the session strategy if immediate account/session revocation becomes a product requirement.
 
-Indexes:
-
-- Unique `{ sessionToken: 1 }`.
-- TTL `{ expires: 1 }` with `expireAfterSeconds: 0`.
-- `{ userId: 1 }` for account/session revocation.
-
-Every session read still validates `expires`; TTL deletion is asynchronous.
+Legacy Auth.js database session documents, if present, are unused by this flow and can be removed after migration.
 
 ### 4.4 `verificationTokens`
 

@@ -46,9 +46,7 @@ test('authentication scaffold validates email', async ({ page }) => {
   await expect(page.getByText(/enter a valid email address/i)).toBeVisible()
 })
 
-test('dashboard identifies preview data and inactive future sections', async ({ page }) => {
+test('dashboard URL no longer displays the dashboard', async ({ page }) => {
   await page.goto('/app')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning')
-  await expect(page.getByText(/uses fixture data/i)).toBeVisible()
-  await expect(page.getByText('Events')).not.toHaveAttribute('href')
+  await expect(page).toHaveURL(/\/sign-in$/)
 })

@@ -1,5 +1,7 @@
 'use client'
 
+import type { WeddingSummary } from '@/lib/weddings'
+
 import { useState } from 'react'
 
 export type DashboardState =
@@ -39,9 +41,11 @@ const team = [
 ] as const
 
 export function DashboardOverview({
+  wedding,
   state = 'active',
   role = 'ADMIN',
 }: {
+  wedding?: WeddingSummary | null
   state?: DashboardState
   role?: DashboardRole
 }) {
@@ -51,16 +55,18 @@ export function DashboardOverview({
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-ink-subtle mb-1 flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span className="text-plum font-semibold">Priya & Arjun</span>
+            <span className="text-plum font-semibold">{wedding?.title || 'Wedding preview'}</span>
             <span aria-hidden="true">·</span>
-            <span>Jaipur, Rajasthan</span>
+            <span>{wedding?.city || 'City to be decided'}</span>
             <span aria-hidden="true">·</span>
-            <span>14–16 February 2027</span>
+            <span>{wedding?.weddingDate || 'Date to be decided'}</span>
           </p>
-          <h1 className="display text-plum text-3xl sm:text-4xl">Good morning, Priya.</h1>
+          <h1 className="display text-plum text-3xl sm:text-4xl">
+            Welcome to your wedding workspace.
+          </h1>
           <p className="text-ink-muted mt-1 text-sm">
             Here’s what needs attention for{' '}
-            <span className="text-ink font-semibold">Priya & Arjun’s</span> wedding.
+            <span className="text-ink font-semibold">{wedding?.title || 'your wedding'}</span>.
           </p>
         </div>
         <button
@@ -406,7 +412,7 @@ function DashboardGrid({ role, partialError }: { role: DashboardRole; partialErr
         <div className="border-border flex flex-wrap items-start justify-between gap-4 border-b pb-3">
           <h2 className="display text-plum text-lg font-medium">Planning Team</h2>
           <span className="bg-surface-container text-ink-muted rounded-full px-3 py-1 text-xs font-bold">
-            Signed in as {role === 'ADMIN' ? 'Priya Sharma (Admin)' : 'Neha Sharma (Organiser)'}
+            Your role: {role === 'ADMIN' ? 'Admin' : 'Manager'}
           </span>
         </div>
         <div className="mt-4 grid gap-2.5 text-xs sm:grid-cols-3">

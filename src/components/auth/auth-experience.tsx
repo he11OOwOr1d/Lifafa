@@ -1,24 +1,72 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { signIn } from 'next-auth/react'
 import { ArrowForwardIcon, InboxIcon, MailIcon, ShieldCheckIcon } from '@/components/ui/icons'
 
-const assurances = ['Passwordless sign-in', 'Single-use secure token', 'Zero downloads needed']
+const assurances = ['Email and password', 'Password protected', 'No email delivery needed']
 
-export function AuthExperience() {
+export function AuthExperience({ mode = 'signin' }: { mode?: 'signin' | 'signup' }) {
+  const router = useRouter()
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address (e.g., name@domain.com)')
-      setNotice(false)
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (password.length < 12 || password.length > 128) {
+      setError('Your password must be between 12 and 128 characters.')
       return
     }
     setError('')
-    setNotice(true)
+    setIsSubmitting(true)
+
+    try {
+      if (mode === 'signup') {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: normalizedEmail, password }),
+        })
+        const body = (await response.json()) as { error?: string }
+        if (!response.ok) {
+          setError(body.error || 'We couldn’t create your account. Please try again.')
+          return
+        }
+      }
+
+      const result = await signIn('credentials', {
+        email: normalizedEmail,
+        password,
+        redirect: false,
+        redirectTo: '/onboarding',
+      })
+
+      if (!result?.ok || result.error) {
+        setError(
+          mode === 'signup'
+            ? 'We couldn’t create your account or sign you in. If you already have an account, check your password and try signing in.'
+            : 'Email or password is incorrect. Please try again.',
+        )
+        return
+      }
+
+      router.replace(sessionStorage.getItem('lifafa-member-invite') ? '/join' : '/onboarding')
+      router.refresh()
+    } catch {
+      setError('We couldn’t complete sign in. Please try again later.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -89,11 +137,12 @@ export function AuthExperience() {
               Welcome to Lifafa
             </p>
             <h2 className="display text-plum mt-1 text-4xl leading-tight font-normal">
-              Plan your wedding together.
+              {mode === 'signup' ? 'Create your Lifafa account.' : 'Plan your wedding together.'}
             </h2>
             <p className="text-ink-muted mt-3 text-base leading-relaxed">
-              Enter your email and we’ll send you a secure sign-in link. No passwords to remember or
-              reset.
+              {mode === 'signup'
+                ? 'Create an account with your email address and a password.'
+                : 'Enter your email address and password to access your account.'}
             </p>
 
             <form className="mt-7" onSubmit={submit} noValidate>
@@ -112,6 +161,7 @@ export function AuthExperience() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   aria-describedby={error ? 'email-error' : 'email-hint'}
@@ -120,35 +170,83 @@ export function AuthExperience() {
                   className="bg-surface-low text-ink placeholder:text-ink-subtle focus:bg-surface-white focus:ring-plum/10 focus:border-plum min-h-12 w-full rounded-lg border border-transparent pr-4 pl-11 text-base shadow-sm focus:ring-4 focus:outline-none"
                 />
               </div>
+              <label htmlFor="password" className="text-ink mt-5 block text-base font-semibold">
+                Password
+              </label>
+              <div className="relative mt-2">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  minLength={mode === 'signup' ? 12 : undefined}
+                  maxLength={128}
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  aria-describedby={mode === 'signup' ? 'password-hint' : undefined}
+                  className="bg-surface-low text-ink placeholder:text-ink-subtle focus:bg-surface-white focus:ring-plum/10 focus:border-plum min-h-12 w-full rounded-lg border border-transparent pr-16 pl-4 text-base shadow-sm focus:ring-4 focus:outline-none"
+                  placeholder={mode === 'signup' ? 'At least 12 characters' : 'Your password'}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="text-plum hover:text-plum-deep focus-visible:ring-plum absolute inset-y-0 right-0 rounded-r-lg px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {mode === 'signup' && (
+                <p id="password-hint" className="text-ink-subtle mt-2 text-[13px]">
+                  Use 12–128 characters. We don’t send email, so your address cannot be verified or
+                  used to reset your password.
+                </p>
+              )}
               {error ? (
                 <p
                   id="email-error"
+                  role="alert"
                   className="text-error mt-2 flex items-center gap-1 text-[13px] font-medium"
                 >
                   {error}
                 </p>
               ) : (
                 <p id="email-hint" className="text-ink-subtle mt-2 text-[13px]">
-                  New to Lifafa? Verifying your email automatically sets up your wedding profile.
+                  {mode === 'signup'
+                    ? 'Email delivery and password recovery are not enabled.'
+                    : 'New to Lifafa? Create an account using your email and a password.'}
                 </p>
               )}
 
-              <button type="submit" className="btn-primary mt-5 min-h-12 w-full text-base">
-                Email me a sign-in link
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="btn-primary mt-5 min-h-12 w-full text-base disabled:cursor-wait disabled:opacity-70"
+              >
+                {isSubmitting
+                  ? mode === 'signup'
+                    ? 'Creating your account…'
+                    : 'Signing in…'
+                  : mode === 'signup'
+                    ? 'Create account'
+                    : 'Sign in'}
                 <ArrowForwardIcon />
               </button>
 
               <p className="text-ink-subtle mt-5 text-center text-[13px]">
                 By continuing, you agree to Lifafa’s Terms of Service and Privacy Policy.
               </p>
-              {notice && (
-                <p
-                  role="status"
-                  className="text-teal bg-teal-soft mt-4 rounded-lg px-3 py-2 text-center text-[13px]"
+              <p className="text-ink-subtle mt-4 text-center text-[13px]">
+                {mode === 'signup' ? 'Already have an account?' : 'New to Lifafa?'}{' '}
+                <Link
+                  className="text-plum hover:text-plum-deep font-semibold underline underline-offset-2"
+                  href={mode === 'signup' ? '/sign-in' : '/sign-up'}
                 >
-                  Sign-in isn’t connected in this scaffold, so no email was sent.
-                </p>
-              )}
+                  {mode === 'signup' ? 'Sign in' : 'Create an account'}
+                </Link>
+              </p>
             </form>
           </div>
 
