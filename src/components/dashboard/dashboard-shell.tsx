@@ -17,9 +17,11 @@ export function DashboardShell({
   events = [],
   taskData,
   budgetTotals,
+  familyCounts,
 }: {
   children?: React.ReactNode
-  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget'
+  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget' | 'families'
+  familyCounts?: { active: number; archived: number; unassigned: number }
   budgetTotals?: import('@/lib/budget-validation').BudgetTotals
   taskData?: {
     tasks: import('@/lib/task-validation').WeddingTask[]
@@ -73,7 +75,10 @@ export function DashboardShell({
               <a
                 key={item.id}
                 href={
-                  item.id === 'events' || item.id === 'tasks' || item.id === 'budget'
+                  item.id === 'events' ||
+                  item.id === 'tasks' ||
+                  item.id === 'budget' ||
+                  item.id === 'families'
                     ? `/app/${item.id}`
                     : `/app#${item.id}`
                 }
@@ -81,9 +86,12 @@ export function DashboardShell({
                 className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${item.id === activePage ? 'dashboard-nav-active bg-plum' : 'text-ink hover:bg-surface-low'}`}
               >
                 <span>{item.label}</span>
-                {item.id !== 'events' && item.id !== 'tasks' && item.id !== 'budget' && (
-                  <span className="text-ink-subtle text-[10px]">Soon</span>
-                )}
+                {item.id !== 'events' &&
+                  item.id !== 'tasks' &&
+                  item.id !== 'budget' &&
+                  item.id !== 'families' && (
+                    <span className="text-ink-subtle text-[10px]">Soon</span>
+                  )}
               </a>
             ))}
             <a
@@ -140,7 +148,10 @@ export function DashboardShell({
                 <a
                   key={section.id}
                   href={
-                    section.id === 'events' || section.id === 'tasks' || section.id === 'budget'
+                    section.id === 'events' ||
+                    section.id === 'tasks' ||
+                    section.id === 'budget' ||
+                    section.id === 'families'
                       ? `/app/${section.id}`
                       : `/app#${section.id}`
                   }
@@ -169,6 +180,7 @@ export function DashboardShell({
                 events={events}
                 {...(taskData ? { taskData } : {})}
                 {...(budgetTotals ? { budgetTotals } : {})}
+                {...(familyCounts ? { familyCounts } : {})}
               />
             )}
           </main>

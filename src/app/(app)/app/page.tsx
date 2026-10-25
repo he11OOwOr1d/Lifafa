@@ -1,3 +1,5 @@
+import { familyWorkspace } from '@/lib/families/service'
+import { familySummary } from '@/lib/family-validation'
 import { budgetWorkspace } from '@/lib/budget/service'
 import { taskWorkspace } from '@/lib/tasks/service'
 import { listEvents } from '@/lib/events/service'
@@ -14,16 +16,18 @@ export default async function AppPage() {
   if (!session?.user?.id) redirect('/sign-in')
   const wedding = await currentWedding(session.user.id)
   if (!wedding) redirect('/onboarding')
-  const [team, events, taskData, budgetData] = await Promise.all([
+  const [team, events, taskData, budgetData, familyData] = await Promise.all([
     memberOverview(session.user.id),
     listEvents(session.user.id),
     taskWorkspace(session.user.id),
     budgetWorkspace(session.user.id),
+    familyWorkspace(session.user.id),
   ])
   return (
     <DashboardShell
       events={events}
       budgetTotals={budgetData.totals}
+      familyCounts={familySummary(familyData.families)}
       taskData={{
         tasks: taskData.tasks,
         members: taskData.members,
