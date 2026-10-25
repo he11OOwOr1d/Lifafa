@@ -16,9 +16,11 @@ export function DashboardShell({
   activePage = 'dashboard',
   events = [],
   taskData,
+  budgetTotals,
 }: {
   children?: React.ReactNode
-  activePage?: 'dashboard' | 'events' | 'tasks'
+  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget'
+  budgetTotals?: import('@/lib/budget-validation').BudgetTotals
   taskData?: {
     tasks: import('@/lib/task-validation').WeddingTask[]
     members: import('@/lib/task-validation').TaskMember[]
@@ -71,7 +73,7 @@ export function DashboardShell({
               <a
                 key={item.id}
                 href={
-                  item.id === 'events' || item.id === 'tasks'
+                  item.id === 'events' || item.id === 'tasks' || item.id === 'budget'
                     ? `/app/${item.id}`
                     : `/app#${item.id}`
                 }
@@ -79,7 +81,7 @@ export function DashboardShell({
                 className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${item.id === activePage ? 'dashboard-nav-active bg-plum' : 'text-ink hover:bg-surface-low'}`}
               >
                 <span>{item.label}</span>
-                {item.id !== 'events' && item.id !== 'tasks' && (
+                {item.id !== 'events' && item.id !== 'tasks' && item.id !== 'budget' && (
                   <span className="text-ink-subtle text-[10px]">Soon</span>
                 )}
               </a>
@@ -138,7 +140,7 @@ export function DashboardShell({
                 <a
                   key={section.id}
                   href={
-                    section.id === 'events' || section.id === 'tasks'
+                    section.id === 'events' || section.id === 'tasks' || section.id === 'budget'
                       ? `/app/${section.id}`
                       : `/app#${section.id}`
                   }
@@ -166,6 +168,7 @@ export function DashboardShell({
                 timing={timing}
                 events={events}
                 {...(taskData ? { taskData } : {})}
+                {...(budgetTotals ? { budgetTotals } : {})}
               />
             )}
           </main>

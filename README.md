@@ -156,3 +156,13 @@ The dashboard displays the actual planned-event count and next upcoming publishe
 Due dates use the wedding time zone; date-only deadlines mean 23:59. The editable local date/time is retained alongside the UTC `dueAt` instant. Completion records `completedAt`; reopening clears it. Writes check membership and lifecycle in MongoDB transactions, serialize with event/member changes, enforce the 2,000-task wedding limit, and reject stale versions. Assigning a task does not send email or notifications.
 
 The workspace supports title search, status/priority/event/assignee filters, overdue and assigned-to-me shortcuts, and incremental list rendering. The authenticated GET API returns 50 matching tasks per cursor page. The dashboard shows live task totals and upcoming open tasks, with links for due today, overdue, and completed work. Comments, attachments, dependencies, recurring tasks, and notifications are outside this version.
+
+### Budget and expenses
+
+`/app/budget` provides a wedding-wide INR spending target and expense records for Admins and Organisers. Expenses support category (suggested or custom), description, vendor/payee, optional estimated and actual amounts, amount paid, payment status, due date, notes, editing, and confirmed permanent deletion. Search, category/status filters, and an outstanding-payments shortcut operate on the saved ledger. The desktop table becomes expense cards on mobile.
+
+Money is stored as bounded safe integer paise. UI decimal INR strings convert directly into paise; API inputs must already be integer paise. Blank estimates/actuals are unknown, while zero is a known amount. Actual replaces estimated in projected spending. Paid cannot exceed actual, and positive payments require an actual amount and a matching Partially paid/Paid status. Unpriced expenses are explicitly flagged as excluded from projected totals. A zero wedding budget is supported and differs from an unset target.
+
+Totals are computed from saved expenses rather than persisted as authoritative counters. The dashboard displays budget, projected spending, paid, outstanding, and remaining/over-budget amounts. Mutations check active wedding access and lifecycle in transactions, serialize with member changes, enforce the 2,000-expense cap, and reject stale edit versions using `If-Match`. `Idempotency-Key` receipts protect budget and expense mutations from duplicate retries for 30 days. Categories are resolved within the current wedding and created transactionally when needed.
+
+This is manual financial coordination: no money is transferred, and no vendors are notified. Event allocation, payment processing, instalment ledgers, CSV export, and separate category-management screens are outside this version.

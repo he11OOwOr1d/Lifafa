@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { BudgetSummaryCard } from '@/components/budget/budget-summary-card'
 import { TaskSummaryCard } from '@/components/tasks/task-summary-card'
 import { nextPublishedEvent, eventDateLabel, type WeddingEvent } from '@/lib/event-validation'
 import type { WeddingSummary } from '@/lib/weddings'
@@ -18,7 +19,9 @@ export function DashboardOverview({
   timing,
   events = [],
   taskData,
+  budgetTotals,
 }: {
+  budgetTotals?: import('@/lib/budget-validation').BudgetTotals
   events?: WeddingEvent[]
   taskData?: {
     tasks: import('@/lib/task-validation').WeddingTask[]
@@ -148,8 +151,14 @@ export function DashboardOverview({
         {taskData && (
           <TaskSummaryCard {...taskData} timeZone={wedding.timeZone || 'Asia/Kolkata'} />
         )}
+        {budgetTotals && <BudgetSummaryCard totals={budgetTotals} />}
         {dashboardSections
-          .filter((section) => section.id !== 'events' && (!taskData || section.id !== 'tasks'))
+          .filter(
+            (section) =>
+              section.id !== 'events' &&
+              (!taskData || section.id !== 'tasks') &&
+              (!budgetTotals || section.id !== 'budget'),
+          )
           .map((section) => (
             <section
               key={section.id}

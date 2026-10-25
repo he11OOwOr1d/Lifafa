@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { budgetTotals } from '@/lib/budget-validation'
 import { DashboardOverview } from '@/components/dashboard/dashboard-overview'
 const wedding = {
   title: 'Asha & Dev’s Wedding',
@@ -14,6 +15,7 @@ describe('DashboardOverview', () => {
     render(
       <DashboardOverview
         taskData={{ tasks: [], members: [], initialNow: '2027-01-01T00:00:00Z' }}
+        budgetTotals={budgetTotals(null, [])}
         wedding={wedding}
         email="asha@example.com"
         name="Asha"
@@ -24,7 +26,7 @@ describe('DashboardOverview', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(wedding.title)
     expect(screen.getByText('Organiser · You')).toBeInTheDocument()
     expect(screen.getByText('City to be decided')).toBeInTheDocument()
-    expect(screen.getAllByText('Coming soon')).toHaveLength(4)
+    expect(screen.getAllByText('Coming soon')).toHaveLength(3)
     expect(
       screen.queryByText(/142|₹18,00,000|Rajmahal|Shagun Secured|Priya Sharma|Design preview/),
     ).toBeNull()

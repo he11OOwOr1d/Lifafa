@@ -16,6 +16,16 @@ export async function weddingDatabase() {
   const client = await clientPromise
   const db = client.db(process.env['MONGODB_DB_NAME'] || 'lifafa')
   indexes ??= Promise.all([
+    db.collection('expenses').createIndex({ weddingId: 1, categoryId: 1, status: 1 }),
+    db
+      .collection('budgetCategories')
+      .createIndex(
+        { weddingId: 1, normalizedName: 1 },
+        { unique: true, partialFilterExpression: { state: 'ACTIVE' } },
+      ),
+    db
+      .collection('budgetMutationReceipts')
+      .createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }),
     db.collection('tasks').createIndex({ weddingId: 1, status: 1, dueAt: 1 }),
     db.collection('tasks').createIndex({ weddingId: 1, assigneeUserId: 1, status: 1 }),
     db.collection('tasks').createIndex({ weddingId: 1, eventId: 1, status: 1 }),
