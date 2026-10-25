@@ -16,6 +16,7 @@ export async function weddingDatabase() {
   const client = await clientPromise
   const db = client.db(process.env['MONGODB_DB_NAME'] || 'lifafa')
   indexes ??= Promise.all([
+    db.collection('events').createIndex({ weddingId: 1, position: 1 }),
     db.collection('weddingMemberships').createIndex(
       { userId: 1 },
       {

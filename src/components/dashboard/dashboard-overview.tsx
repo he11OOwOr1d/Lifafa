@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { nextPublishedEvent, eventDateLabel, type WeddingEvent } from '@/lib/event-validation'
 import type { WeddingSummary } from '@/lib/weddings'
 import { weddingDateLabel, dashboardSections } from '@/lib/dashboard-summary'
 
@@ -13,7 +15,9 @@ export function DashboardOverview({
   name,
   members,
   timing,
+  events = [],
 }: {
+  events?: WeddingEvent[]
   wedding: WeddingSummary
   email: string
   name: string | null
@@ -21,6 +25,8 @@ export function DashboardOverview({
   timing: { value: string; label: string }
 }) {
   const [largeText, setLargeText] = useState(false)
+  const nextEvent = nextPublishedEvent(events, wedding.timeZone || 'Asia/Kolkata')
+  const planned = events.filter((e) => e.state !== 'CANCELLED').length
   const role = wedding.role === 'ADMIN' ? 'Admin' : 'Organiser'
   return (
     <div className={largeText ? 'dashboard-large-text' : ''}>
@@ -104,28 +110,58 @@ export function DashboardOverview({
             team details are already saved.
           </p>
         </section>
-        {dashboardSections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            aria-labelledby={`${section.id}-heading`}
-            className={`card min-w-0 scroll-mt-6 p-6 ${section.id === 'events' || section.id === 'families' || section.id === 'invitation' ? 'xl:col-span-7' : 'xl:col-span-5'}`}
-          >
-            <div className="border-border mb-5 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-              <h2 id={`${section.id}-heading`} className="display text-plum text-xl">
-                {section.label}
-              </h2>
-              <span className="bg-surface-low text-ink-muted rounded-full px-3 py-1 text-xs">
-                Coming soon
-              </span>
+        <section id="events" className="card min-w-0 p-6 xl:col-span-7">
+          <h2 className="display text-plum border-border border-b pb-3 text-xl">Events</h2>
+          <p className="display text-plum mt-4 text-3xl">
+            {planned} planned {planned === 1 ? 'event' : 'events'}
+          </p>
+          {nextEvent ? (
+            <div className="bg-surface-low mt-4 rounded-lg p-4">
+              <p className="text-teal text-xs font-semibold">Next published event</p>
+              <h3 className="display text-plum mt-2 text-2xl">{nextEvent.name}</h3>
+              <p className="text-ink-muted mt-2 text-sm">
+                {eventDateLabel(nextEvent.date)} ·{' '}
+                {nextEvent.startTimeTbc ? 'Time to be confirmed' : nextEvent.startTime}
+              </p>
+              <p className="text-ink-muted mt-2 text-sm">
+                {nextEvent.venue.name || 'Venue to be decided'}
+              </p>
             </div>
-            <div className="bg-surface-low rounded-lg p-5">
-              <h3 className="display text-plum text-2xl">{section.title}</h3>
-              <p className="text-ink-muted mt-3 text-sm leading-relaxed">{section.copy}</p>
-              <p className="text-ink-subtle mt-4 text-xs">{section.detail}</p>
-            </div>
-          </section>
-        ))}
+          ) : (
+            <p className="text-ink-muted mt-4 text-sm">
+              {planned
+                ? 'No upcoming published events. Continue planning your celebrations.'
+                : 'Add your Haldi, Mehendi, wedding ceremony, or any celebration you’re planning.'}
+            </p>
+          )}
+          <Link className="btn-secondary mt-5 inline-flex" href="/app/events">
+            {events.length ? 'View events' : 'Add your first event'} →
+          </Link>
+        </section>
+        {dashboardSections
+          .filter((section) => section.id !== 'events')
+          .map((section) => (
+            <section
+              key={section.id}
+              id={section.id}
+              aria-labelledby={`${section.id}-heading`}
+              className={`card min-w-0 scroll-mt-6 p-6 ${section.id === 'families' || section.id === 'invitation' ? 'xl:col-span-7' : 'xl:col-span-5'}`}
+            >
+              <div className="border-border mb-5 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                <h2 id={`${section.id}-heading`} className="display text-plum text-xl">
+                  {section.label}
+                </h2>
+                <span className="bg-surface-low text-ink-muted rounded-full px-3 py-1 text-xs">
+                  Coming soon
+                </span>
+              </div>
+              <div className="bg-surface-low rounded-lg p-5">
+                <h3 className="display text-plum text-2xl">{section.title}</h3>
+                <p className="text-ink-muted mt-3 text-sm leading-relaxed">{section.copy}</p>
+                <p className="text-ink-subtle mt-4 text-xs">{section.detail}</p>
+              </div>
+            </section>
+          ))}
         <section
           id="team"
           aria-labelledby="team-heading"

@@ -1,3 +1,4 @@
+import { listEvents } from '@/lib/events/service'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { currentWedding } from '@/lib/weddings'
@@ -11,9 +12,13 @@ export default async function AppPage() {
   if (!session?.user?.id) redirect('/sign-in')
   const wedding = await currentWedding(session.user.id)
   if (!wedding) redirect('/onboarding')
-  const team = await memberOverview(session.user.id)
+  const [team, events] = await Promise.all([
+    memberOverview(session.user.id),
+    listEvents(session.user.id),
+  ])
   return (
     <DashboardShell
+      events={events}
       wedding={wedding}
       email={session.user.email || ''}
       name={session.user.name || null}

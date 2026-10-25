@@ -23,10 +23,14 @@ describe('DashboardOverview', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(wedding.title)
     expect(screen.getByText('Organiser · You')).toBeInTheDocument()
     expect(screen.getByText('City to be decided')).toBeInTheDocument()
-    expect(screen.getAllByText('Coming soon')).toHaveLength(6)
+    expect(screen.getAllByText('Coming soon')).toHaveLength(5)
     expect(
       screen.queryByText(/142|₹18,00,000|Rajmahal|Shagun Secured|Priya Sharma|Design preview/),
     ).toBeNull()
+    expect(screen.getByRole('link', { name: /Add your first event/ })).toHaveAttribute(
+      'href',
+      '/app/events',
+    )
     expect(screen.getByRole('heading', { name: 'Your organising team' })).toBeInTheDocument()
   })
 })

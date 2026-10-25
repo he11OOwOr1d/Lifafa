@@ -12,7 +12,13 @@ export function DashboardShell({
   name,
   members,
   timing,
+  children,
+  activePage = 'dashboard',
+  events = [],
 }: {
+  children?: React.ReactNode
+  activePage?: 'dashboard' | 'events'
+  events?: import('@/lib/event-validation').WeddingEvent[]
   wedding: WeddingSummary
   email: string
   name: string | null
@@ -50,23 +56,24 @@ export function DashboardShell({
           <nav className="flex-1 space-y-1 p-4" aria-label="Wedding workspace">
             <Link
               href="/app"
-              aria-current="page"
-              className="dashboard-nav-active bg-plum flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold"
+              aria-current={activePage === 'dashboard' ? 'page' : undefined}
+              className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${activePage === 'dashboard' ? 'dashboard-nav-active bg-plum' : 'text-ink hover:bg-surface-low'}`}
             >
               Dashboard
             </Link>
             {dashboardSections.map((item) => (
               <a
                 key={item.id}
-                href={`#${item.id}`}
-                className="text-ink hover:bg-surface-low flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm"
+                href={item.id === 'events' ? '/app/events' : `/app#${item.id}`}
+                aria-current={item.id === activePage ? 'page' : undefined}
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${item.id === activePage ? 'dashboard-nav-active bg-plum' : 'text-ink hover:bg-surface-low'}`}
               >
                 <span>{item.label}</span>
-                <span className="text-ink-subtle text-[10px]">Soon</span>
+                {item.id !== 'events' && <span className="text-ink-subtle text-[10px]">Soon</span>}
               </a>
             ))}
             <a
-              href="#team"
+              href="/app#team"
               className="text-ink hover:bg-surface-low flex min-h-11 items-center rounded-lg px-3 text-sm"
             >
               Team
@@ -112,16 +119,19 @@ export function DashboardShell({
               aria-label="Planning sections"
               className="border-border flex gap-4 overflow-x-auto border-t px-4 py-3 lg:hidden"
             >
+              <Link href="/app" className="text-plum shrink-0 text-xs font-semibold">
+                Dashboard
+              </Link>
               {dashboardSections.map((section) => (
                 <a
                   key={section.id}
-                  href={`#${section.id}`}
+                  href={section.id === 'events' ? '/app/events' : `/app#${section.id}`}
                   className="text-ink-muted shrink-0 text-xs"
                 >
                   {section.label}
                 </a>
               ))}
-              <a href="#team" className="text-plum shrink-0 text-xs font-semibold">
+              <a href="/app#team" className="text-plum shrink-0 text-xs font-semibold">
                 Team
               </a>
             </nav>
@@ -130,13 +140,16 @@ export function DashboardShell({
             id="dashboard-content"
             className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
           >
-            <DashboardOverview
-              wedding={wedding}
-              email={email}
-              name={name}
-              members={members}
-              timing={timing}
-            />
+            {children ?? (
+              <DashboardOverview
+                wedding={wedding}
+                email={email}
+                name={name}
+                members={members}
+                timing={timing}
+                events={events}
+              />
+            )}
           </main>
         </div>
       </div>

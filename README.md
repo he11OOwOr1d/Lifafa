@@ -142,3 +142,9 @@ Failed sends appear in invitation history. Send a new invitation to retry. A suc
 ## Dashboard flow
 
 New users sign in, complete onboarding, and enter the dashboard manually from the success screen. Returning wedding members go directly to `/app`. Wedding identity, date, location, role, and the active team roster come from MongoDB; the countdown uses the wedding time zone. Events, tasks, families/RSVP, budget, guest invitation publishing, and photo albums are marked as coming soon until their functional slices are built. Wedding members controls remain available from the dashboard header.
+
+### Events
+
+`/app/events` provides wedding-scoped event creation, editing, status filters, details, publication, and confirmed cancellation. Admins and Organisers share event permissions. Drafts may omit scheduling details; publication requires a valid date and either a start time or explicit time-to-be-confirmed choice. End times may cross midnight. Dates and times are interpreted in the wedding time zone and stored as UTC instants alongside the editable local schedule.
+
+The dashboard displays the actual planned-event count and next upcoming published event. Cancelling retains the event and audit attribution; cancelled events are read-only. No invitations or emails are sent by publishing or cancelling. Guest invitation integration remains a later feature. Event writes check active membership and wedding lifecycle inside a transaction, serialize with member/lifecycle changes, enforce the 25-event limit, and reject stale edit versions. Events currently follow creation order.
