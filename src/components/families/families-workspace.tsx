@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FamilyDialog } from './family-dialog'
 import { FamilyForm, blankFamily } from './family-form'
@@ -503,8 +504,8 @@ export function FamiliesWorkspace({ data }: { data: FamilyData }) {
                   </p>
                 </div>
                 <p className="bg-teal-soft text-teal rounded-lg p-4 text-xs">
-                  Invitation sharing and RSVP tracking are coming next. Family counts are not
-                  attendance counts.
+                  Private invitation sharing is available. RSVP collection is coming next. Family
+                  counts are not attendance counts.
                 </p>
               </div>
               <div className="event-actions">
@@ -518,6 +519,12 @@ export function FamiliesWorkspace({ data }: { data: FamilyData }) {
                 <button disabled={busy} className="btn-secondary" onClick={close}>
                   Done
                 </button>
+                <Link
+                  className="btn-secondary inline-flex items-center"
+                  href={`/app/invitation?familyId=${selected.id}`}
+                >
+                  Share invitation
+                </Link>
                 {selected.state === 'ACTIVE' && (
                   <button
                     disabled={busy}

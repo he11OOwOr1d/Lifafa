@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { InvitationSummaryCard } from '@/components/invitations/invitation-summary-card'
 import { FamilySummaryCard } from '@/components/families/family-summary-card'
 import { BudgetSummaryCard } from '@/components/budget/budget-summary-card'
 import { TaskSummaryCard } from '@/components/tasks/task-summary-card'
@@ -22,7 +23,12 @@ export function DashboardOverview({
   taskData,
   budgetTotals,
   familyCounts,
+  invitationSummary,
 }: {
+  invitationSummary?: {
+    published: boolean
+    readiness: import('@/lib/invitation-validation').Readiness
+  }
   familyCounts?: { active: number; archived: number; unassigned: number }
   budgetTotals?: import('@/lib/budget-validation').BudgetTotals
   events?: WeddingEvent[]
@@ -156,13 +162,15 @@ export function DashboardOverview({
         )}
         {budgetTotals && <BudgetSummaryCard totals={budgetTotals} />}
         {familyCounts && <FamilySummaryCard summary={familyCounts} />}
+        {invitationSummary && <InvitationSummaryCard summary={invitationSummary} />}
         {dashboardSections
           .filter(
             (section) =>
               section.id !== 'events' &&
               (!taskData || section.id !== 'tasks') &&
               (!budgetTotals || section.id !== 'budget') &&
-              (!familyCounts || section.id !== 'families'),
+              (!familyCounts || section.id !== 'families') &&
+              (!invitationSummary || section.id !== 'invitation'),
           )
           .map((section) => (
             <section

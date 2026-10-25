@@ -18,9 +18,14 @@ export function DashboardShell({
   taskData,
   budgetTotals,
   familyCounts,
+  invitationSummary,
 }: {
   children?: React.ReactNode
-  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget' | 'families'
+  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget' | 'families' | 'invitation'
+  invitationSummary?: {
+    published: boolean
+    readiness: import('@/lib/invitation-validation').Readiness
+  }
   familyCounts?: { active: number; archived: number; unassigned: number }
   budgetTotals?: import('@/lib/budget-validation').BudgetTotals
   taskData?: {
@@ -78,7 +83,8 @@ export function DashboardShell({
                   item.id === 'events' ||
                   item.id === 'tasks' ||
                   item.id === 'budget' ||
-                  item.id === 'families'
+                  item.id === 'families' ||
+                  item.id === 'invitation'
                     ? `/app/${item.id}`
                     : `/app#${item.id}`
                 }
@@ -89,7 +95,8 @@ export function DashboardShell({
                 {item.id !== 'events' &&
                   item.id !== 'tasks' &&
                   item.id !== 'budget' &&
-                  item.id !== 'families' && (
+                  item.id !== 'families' &&
+                  item.id !== 'invitation' && (
                     <span className="text-ink-subtle text-[10px]">Soon</span>
                   )}
               </a>
@@ -151,7 +158,8 @@ export function DashboardShell({
                     section.id === 'events' ||
                     section.id === 'tasks' ||
                     section.id === 'budget' ||
-                    section.id === 'families'
+                    section.id === 'families' ||
+                    section.id === 'invitation'
                       ? `/app/${section.id}`
                       : `/app#${section.id}`
                   }
@@ -181,6 +189,7 @@ export function DashboardShell({
                 {...(taskData ? { taskData } : {})}
                 {...(budgetTotals ? { budgetTotals } : {})}
                 {...(familyCounts ? { familyCounts } : {})}
+                {...(invitationSummary ? { invitationSummary } : {})}
               />
             )}
           </main>

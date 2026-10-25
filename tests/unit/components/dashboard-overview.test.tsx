@@ -17,6 +17,10 @@ describe('DashboardOverview', () => {
         taskData={{ tasks: [], members: [], initialNow: '2027-01-01T00:00:00Z' }}
         budgetTotals={budgetTotals(null, [])}
         familyCounts={{ active: 0, archived: 0, unassigned: 0 }}
+        invitationSummary={{
+          published: false,
+          readiness: { names: true, dateCity: false, publishedEvents: false },
+        }}
         wedding={wedding}
         email="asha@example.com"
         name="Asha"
@@ -27,7 +31,7 @@ describe('DashboardOverview', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(wedding.title)
     expect(screen.getByText('Organiser · You')).toBeInTheDocument()
     expect(screen.getByText('City to be decided')).toBeInTheDocument()
-    expect(screen.getAllByText('Coming soon')).toHaveLength(2)
+    expect(screen.getAllByText('Coming soon')).toHaveLength(1)
     expect(
       screen.queryByText(/142|₹18,00,000|Rajmahal|Shagun Secured|Priya Sharma|Design preview/),
     ).toBeNull()
