@@ -1,12 +1,15 @@
+'use client'
 /* eslint-disable @next/next/no-img-element -- Bounded, server-sanitized inline cover images have no public asset URL. */
 import { eventDateLabel } from '@/lib/event-validation'
 import type { GuestInvitation } from '@/lib/invitation-validation'
 export function GuestCard({
   invitation,
   preview = false,
+  showRsvp = false,
 }: {
   invitation: GuestInvitation
   preview?: boolean
+  showRsvp?: boolean
 }) {
   const CoupleHeading = preview ? 'h2' : 'h1'
   const ink = invitation.theme === 'TEAL' ? '#205c56' : '#4a2835',
@@ -48,6 +51,19 @@ export function GuestCard({
           <p className="mx-auto mt-6 max-w-lg text-sm leading-7 break-words whitespace-pre-wrap">
             {invitation.message}
           </p>
+          {showRsvp && !preview && (
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById('family-rsvp')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              className="btn-primary mt-6"
+            >
+              Family RSVP ↓
+            </button>
+          )}
         </header>
         <section className="mt-10" aria-label="Your celebrations">
           <h2 className="display mb-5 text-center text-2xl">Your celebrations</h2>

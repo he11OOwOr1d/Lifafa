@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth()
   if (!session?.user?.id) redirect('/sign-in')
-  if (!(await currentWedding(session.user.id))) redirect('/onboarding')
+  if (!(await currentWedding(session.user.id, true))) redirect('/onboarding')
 
   return <>{children}</>
 }

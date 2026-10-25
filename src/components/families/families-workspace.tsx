@@ -15,7 +15,13 @@ import {
   type FamilyInput,
   type FamilyMatch,
 } from '@/lib/family-validation'
-export function FamiliesWorkspace({ data }: { data: FamilyData }) {
+export function FamiliesWorkspace({
+  data,
+  onViewRsvp,
+}: {
+  data: FamilyData
+  onViewRsvp?: (familyId: string) => void
+}) {
   const router = useRouter(),
     [panel, setPanel] = useState<
       'create' | 'edit' | 'details' | 'duplicate' | 'state' | 'import' | 'export' | null
@@ -497,6 +503,18 @@ export function FamiliesWorkspace({ data }: { data: FamilyData }) {
                 </dl>
                 <h3 className="display text-plum text-xl">Assigned events</h3>
                 <FamilyEvents family={selected} events={data.events} />
+                {onViewRsvp ? (
+                  <button className="btn-secondary mt-4" onClick={() => onViewRsvp(selected.id)}>
+                    View family RSVP
+                  </button>
+                ) : (
+                  <Link
+                    className="btn-secondary mt-4"
+                    href={`/app/families?familyId=${selected.id}`}
+                  >
+                    View family RSVP
+                  </Link>
+                )}
                 <div>
                   <h3 className="display text-plum text-xl">Internal notes</h3>
                   <p className="text-ink-muted mt-3 text-sm break-words whitespace-pre-wrap">
@@ -504,8 +522,8 @@ export function FamiliesWorkspace({ data }: { data: FamilyData }) {
                   </p>
                 </div>
                 <p className="bg-teal-soft text-teal rounded-lg p-4 text-xs">
-                  Private invitation sharing is available. RSVP collection is coming next. Family
-                  counts are not attendance counts.
+                  Private invitation sharing and family RSVP are available. Family counts are not
+                  attendance counts.
                 </p>
               </div>
               <div className="event-actions">

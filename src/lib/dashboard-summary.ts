@@ -53,7 +53,7 @@ export const dashboardSections = [
     label: 'Families & RSVP',
     title: 'Bring your families together',
     copy: 'Households, guest invitations, and attendance responses will come together here.',
-    detail: 'Guest invitations and RSVP tracking are not available yet.',
+    detail: 'Share private invitations and track each family’s response per event.',
   },
   {
     id: 'budget',

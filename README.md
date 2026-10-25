@@ -141,7 +141,7 @@ Failed sends appear in invitation history. Send a new invitation to retry. A suc
 
 ## Dashboard flow
 
-New users sign in, complete onboarding, and enter the dashboard manually from the success screen. Returning wedding members go directly to `/app`. Wedding identity, date, location, role, and the active team roster come from MongoDB; the countdown uses the wedding time zone. Events, tasks, families/RSVP, budget, guest invitation publishing, and photo albums are marked as coming soon until their functional slices are built. Wedding members controls remain available from the dashboard header.
+New users sign in, complete onboarding, and enter the dashboard manually from the success screen. Returning wedding members go directly to `/app`. Wedding identity, date, location, role, and the active team roster come from MongoDB; the countdown uses the wedding time zone. Events, tasks, families and RSVP, budget, and private invitation publishing now have functional workspaces. Photo albums remain upcoming. Wedding members controls remain available from the dashboard header.
 
 ### Events
 
@@ -175,7 +175,7 @@ CSV imports accept files or pasted CSV up to 1 MB and 1,000 rows. Required heade
 
 Admin-only CSV export supports all active families or the current filtered list. Exports include contacts, tags, assigned event names and status, exclude internal notes/private invitation credentials, and neutralize spreadsheet formula cells. Phone values in protected CSV exports may have a leading apostrophe for spreadsheet safety.
 
-Manual changes check current wedding membership/lifecycle inside transactions, enforce optimistic versions through `If-Match`, and use 30-day idempotency receipts. Event assignments and duplicate checks serialize with concurrent event/member changes. The dashboard shows active families and active families without assigned events. Invitation publishing, links/QR sharing, and RSVP collection remain upcoming features.
+Manual changes check current wedding membership/lifecycle inside transactions, enforce optimistic versions through `If-Match`, and use 30-day idempotency receipts. Event assignments and duplicate checks serialize with concurrent event/member changes. The dashboard shows active families and active families without assigned events. Invitation publishing, private links/QR sharing, and per-event family RSVP are available from the linked workspaces.
 
 ### Invitations and private family sharing
 
@@ -185,6 +185,18 @@ Private links use `/invite#<bearer-token>`. The fragment is read only in the gue
 
 Capabilities persist a SHA-256 token hash plus a random nonce, IDs, state and audit metadata. The bearer is derived with a purpose-scoped HMAC and a server secret; raw bearers are never persisted in records or mutation receipts. `INVITATION_TOKEN_SECRET` is optional and should be a stable random secret of at least 32 characters; the existing Auth.js secret is the fallback. Changing the derivation secret prevents recovery of old share URLs: the workspace requests explicit link replacement. Already-issued bearer URLs remain valid until revoked/replaced. Rotation and revocation are transactional, immediately affect new authorization checks, and preserve family/RSVP records.
 
-The sharing dialog supports link/message copy, prefilled WhatsApp sharing, native share where available, and a locally generated downloadable PNG QR with a four-module quiet zone. Sharing opens the selected app; users send messages themselves. “Mark as sent” is a manual record, never a delivery/read claim. Family details link directly to that household’s sharing dialog. No RSVP collection, gallery, menu, or automated messaging controls are included in this release.
+The sharing dialog supports link/message copy, prefilled WhatsApp sharing, native share where available, and a locally generated downloadable PNG QR with a four-module quiet zone. Sharing opens the selected app; users send messages themselves. “Mark as sent” is a manual record, never a delivery/read claim. Family details link directly to that household’s sharing dialog. Family RSVP is now integrated into the private guest page. Gallery, menu, and automated messaging controls remain upcoming.
 
 Covers accept JPEG/PNG/WebP up to 2 MB and 16 megapixels. Sharp decodes, auto-orients, resizes, strips metadata, and re-encodes to a JPEG capped at 400 KB. One bounded cover is stored with the wedding in MongoDB and delivered only in authenticated previews or authorized guest DTOs; local filesystem persistence or an additional storage provider is not required. Cover changes save immediately and share the invitation optimistic version. Mutation receipts, `If-Match`, current membership checks, and shared wedding write fences protect content, publication and link mutations from stale/duplicate/concurrent writes. The dashboard reports actual publication readiness and state without invented engagement metrics.
+
+### Family RSVP
+
+`/app/families` opens Attendance & RSVP alongside the existing Family registry. Managers choose an event to see awaiting families and confirmed adult/child totals; counts are never presented as a unique total across ceremonies. Search, response filters, large-response review, manual corrections (Phone, WhatsApp, Manual), and current response attribution are included. Only changed manager responses are saved, so correcting one event preserves the others’ counts and sources. Internal family notes remain manager-only.
+
+Private `/invite#token` pages include an accountless whole-family response form, explicit review/confirmation, saved summaries and editing. Each assigned published event has independent attending/declined status, non-negative whole-number adult/child counts and an optional message. Attending requires at least one person; declining clears counts after confirmation. Counts of 15+ require confirmation and are flagged for manager review; there is no business headcount cap. The contact is never automatically counted.
+
+Admins and Organisers can set an informational deadline displayed with the wedding time zone. Passing it does not close submissions. Existing weddings keep their saved RSVP state (initially closed); an Admin opens submissions in RSVP settings. Only Admins can explicitly close/reopen guest RSVP; managers can still correct responses while closed. Archived weddings are read-only, preserve invitation viewing, and can be viewed at `/app/families` by retained active members who have no newer active wedding.
+
+RSVP uses the existing family-event assignment rows and unique index. Transactions, optimistic row/settings versions, shared authorization write fences and 30-day idempotency receipts protect retries, concurrent submissions, link changes, cancellation and closure. Guest DTOs use explicit whitelists; bearers stay in the URL fragment and Authorization header. Same-origin checks, private no-store responses and per-IP rate limiting apply. No automated reminders or messages are sent.
+
+Standard verification: `pnpm test:unit`, `pnpm lint`, `pnpm typecheck`, `pnpm build`. An opt-in real MongoDB suite exercises transactions and concurrency in a uniquely named temporary database and drops it afterward: `LIFAFA_RUN_DB_TESTS=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/unit/rsvp-mongodb.test.ts`.

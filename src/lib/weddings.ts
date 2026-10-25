@@ -16,6 +16,9 @@ export async function weddingDatabase() {
   const client = await clientPromise
   const db = client.db(process.env['MONGODB_DB_NAME'] || 'lifafa')
   indexes ??= Promise.all([
+    db
+      .collection('rsvpMutationReceipts')
+      .createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }),
     db.collection('capabilityTokens').createIndex({ tokenHash: 1 }, { unique: true }),
     db
       .collection('capabilityTokens')
@@ -64,16 +67,29 @@ export async function weddingDatabase() {
   return { client, db }
 }
 
-export async function currentWedding(userId: string): Promise<WeddingSummary | null> {
+export async function currentWedding(
+  userId: string,
+  includeArchived = false,
+): Promise<WeddingSummary | null> {
   if (!ObjectId.isValid(userId)) return null
   const { db } = await weddingDatabase()
   const membership = await db
     .collection('weddingMemberships')
-    .findOne({ userId: new ObjectId(userId), status: 'ACTIVE', occupiesActiveSlot: true })
+    .findOne(
+      {
+        userId: new ObjectId(userId),
+        status: 'ACTIVE',
+        ...(includeArchived ? {} : { occupiesActiveSlot: true }),
+      },
+      { sort: { occupiesActiveSlot: -1, createdAt: -1 } },
+    )
   if (!membership) return null
   const wedding = await db
     .collection('weddings')
-    .findOne({ _id: membership['weddingId'], lifecycle: { $in: ['DRAFT', 'ACTIVE'] } })
+    .findOne({
+      _id: membership['weddingId'],
+      lifecycle: { $in: includeArchived ? ['DRAFT', 'ACTIVE', 'ARCHIVED'] : ['DRAFT', 'ACTIVE'] },
+    })
   if (!wedding) return null
   return {
     role: membership['role'],

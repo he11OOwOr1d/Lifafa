@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { GuestRsvpPanel } from '@/components/rsvp/guest-rsvp'
 import { GuestCard } from './guest-card'
 import type { GuestInvitation } from '@/lib/invitation-validation'
 function subscribe(callback: () => void) {
@@ -11,6 +12,10 @@ function GuestViewer({ token }: { token: string }) {
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
     [attempt, setAttempt] = useState(0)
+  const unavailable = useCallback(() => {
+    setData(null)
+    setLoading(false)
+  }, [])
   function retry() {
     setLoading(true)
     setData(null)
@@ -47,9 +52,6 @@ function GuestViewer({ token }: { token: string }) {
       })
     const visible = () => {
       if (document.visibilityState === 'visible') {
-        setLoading(true)
-        setData(null)
-        setError('')
         setAttempt((value) => value + 1)
       }
     }
@@ -69,7 +71,15 @@ function GuestViewer({ token }: { token: string }) {
             </p>
           </div>
         ) : data ? (
-          <GuestCard invitation={data} />
+          <>
+            <GuestCard invitation={data} showRsvp />
+            <GuestRsvpPanel
+              token={token}
+              contactName={data.contactName}
+              contactPhone={data.contactPhone}
+              onUnavailable={unavailable}
+            />
+          </>
         ) : (
           <section className="card p-8 text-center sm:p-12">
             <p className="text-teal text-xs tracking-widest uppercase">Lifafa</p>
