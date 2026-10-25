@@ -3,6 +3,7 @@ import clientPromise from '@/lib/mongodb'
 
 export type WeddingSummary = {
   role?: 'ADMIN' | 'ORGANISER'
+  timeZone?: string
   title: string
   brideName: string
   groomName: string
@@ -45,6 +46,7 @@ export async function currentWedding(userId: string): Promise<WeddingSummary | n
   if (!wedding) return null
   return {
     role: membership['role'],
+    timeZone: wedding['timeZone'] || 'Asia/Kolkata',
     title: wedding['title'],
     brideName: wedding['couple'].brideName,
     groomName: wedding['couple'].groomName,

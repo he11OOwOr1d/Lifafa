@@ -154,3 +154,14 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Dashboard controls must override the unlayered anchor reset above. */
+.dashboard-nav-active {
+  color: white;
+}
+.dashboard-large-text p,
+.dashboard-large-text dd,
+.dashboard-large-text li {
+  font-size: 1rem;
+  line-height: 1.7;
+}

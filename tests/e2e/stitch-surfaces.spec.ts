@@ -42,11 +42,11 @@ test('authentication scaffold validates email', async ({ page }) => {
   await page.goto('/sign-in')
   await expect(page.getByRole('heading', { name: /plan your wedding together/i })).toBeVisible()
   await page.getByRole('textbox', { name: /email address/i }).fill('not-an-email')
-  await page.getByRole('button', { name: /email me a sign-in link/i }).click()
+  await page.getByRole('button', { name: /^sign in$/i }).click()
   await expect(page.getByText(/enter a valid email address/i)).toBeVisible()
 })
 
-test('dashboard URL no longer displays the dashboard', async ({ page }) => {
+test('dashboard requires authentication', async ({ page }) => {
   await page.goto('/app')
   await expect(page).toHaveURL(/\/sign-in$/)
 })

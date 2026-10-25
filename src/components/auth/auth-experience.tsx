@@ -60,7 +60,7 @@ export function AuthExperience({ mode = 'signin' }: { mode?: 'signin' | 'signup'
         return
       }
 
-      router.replace(sessionStorage.getItem('lifafa-member-invite') ? '/join' : '/onboarding')
+      router.replace(sessionStorage.getItem('lifafa-member-invite') ? '/join' : '/app')
       router.refresh()
     } catch {
       setError('We couldn’t complete sign in. Please try again later.')

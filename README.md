@@ -8,7 +8,7 @@ This repository currently contains the Next.js app scaffold, three design-approv
 - `/sign-in` and `/sign-up` — email/password sign-in and account creation backed by Auth.js and MongoDB
 - `/onboarding` — authenticated wedding setup
 - `/onboarding/success` — saved wedding summary for members
-- `/app` — redirects existing links to the wedding summary; the dashboard is not displayed
+- `/app` — authenticated wedding dashboard with saved wedding details, team roster, and planning section empty states
 
 MongoDB stores users and scrypt password hashes. Auth.js issues signed JWT sessions in secure cookies. Password signup does not verify email, and email-based password recovery is unavailable. Member invitation APIs remain implemented; acceptance verifies the exact signed-in email before creating membership. Email ownership is established for invited members by confirming their single-use email link. Wedding creation and initial Admin membership are implemented; other tenant-scoped product APIs remain unimplemented.
 
@@ -22,7 +22,7 @@ The supplied Stitch packages are the visual authority and remain unchanged:
 
 Each contains `DESIGN.md`, `code.html`, and `screen.png`. Production components adapt their visual and interaction intent into accessible React without CDN Tailwind, remote icons, or copied prototype scripts.
 
-**Design gate:** do not create a product page until its Stitch design and functional slice are approved. The dashboard React components and Stitch package are retained as design references, but the dashboard route no longer renders them.
+**Design gate:** do not create a product page until its Stitch design and functional slice are approved. The dashboard reuses the approved Stitch package. Unimplemented planning modules link to clearly marked empty sections; no sample metrics or activity are presented as saved data.
 
 ## Prerequisites
 
@@ -138,3 +138,7 @@ For Gmail, enable 2-Step Verification and create an [app password](https://myacc
 Other SMTP providers work with the same settings. Port 465 uses `SMTP_SECURE=true`; port 587 uses `SMTP_SECURE=false` with mandatory STARTTLS. TLS certificate verification stays enabled. Provider sending limits and sender policies still apply. Set `APP_BASE_URL` to your externally reachable app URL before inviting people on other devices; localhost links work only on the machine running the app.
 
 Failed sends appear in invitation history. Send a new invitation to retry. A successful send means the SMTP server accepted the message, not that inbox delivery is confirmed. SMTP has no provider idempotency key, so an interrupted connection after acceptance can leave delivery uncertain. Invitation acceptance remains single-use, tied to the invited account, and expires after 24 hours. Changing or removing existing members remains deferred.
+
+## Dashboard flow
+
+New users sign in, complete onboarding, and enter the dashboard manually from the success screen. Returning wedding members go directly to `/app`. Wedding identity, date, location, role, and the active team roster come from MongoDB; the countdown uses the wedding time zone. Events, tasks, families/RSVP, budget, guest invitation publishing, and photo albums are marked as coming soon until their functional slices are built. Wedding members controls remain available from the dashboard header.

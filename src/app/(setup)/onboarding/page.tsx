@@ -11,7 +11,7 @@ export const metadata = {
 export default async function OnboardingPage() {
   const session = await auth()
   if (!session?.user?.id) redirect('/sign-in')
-  if (await currentWedding(session.user.id)) redirect('/onboarding/success')
+  if (await currentWedding(session.user.id)) redirect('/app')
   return (
     <div className="bg-surface min-h-screen">
       <SetupHeader email={session.user.email || ''} />
