@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { TaskSummaryCard } from '@/components/tasks/task-summary-card'
 import { nextPublishedEvent, eventDateLabel, type WeddingEvent } from '@/lib/event-validation'
 import type { WeddingSummary } from '@/lib/weddings'
 import { weddingDateLabel, dashboardSections } from '@/lib/dashboard-summary'
@@ -16,8 +17,14 @@ export function DashboardOverview({
   members,
   timing,
   events = [],
+  taskData,
 }: {
   events?: WeddingEvent[]
+  taskData?: {
+    tasks: import('@/lib/task-validation').WeddingTask[]
+    members: import('@/lib/task-validation').TaskMember[]
+    initialNow: string
+  }
   wedding: WeddingSummary
   email: string
   name: string | null
@@ -138,8 +145,11 @@ export function DashboardOverview({
             {events.length ? 'View events' : 'Add your first event'} →
           </Link>
         </section>
+        {taskData && (
+          <TaskSummaryCard {...taskData} timeZone={wedding.timeZone || 'Asia/Kolkata'} />
+        )}
         {dashboardSections
-          .filter((section) => section.id !== 'events')
+          .filter((section) => section.id !== 'events' && (!taskData || section.id !== 'tasks'))
           .map((section) => (
             <section
               key={section.id}

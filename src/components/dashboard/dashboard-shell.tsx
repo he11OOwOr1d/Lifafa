@@ -15,9 +15,15 @@ export function DashboardShell({
   children,
   activePage = 'dashboard',
   events = [],
+  taskData,
 }: {
   children?: React.ReactNode
-  activePage?: 'dashboard' | 'events'
+  activePage?: 'dashboard' | 'events' | 'tasks'
+  taskData?: {
+    tasks: import('@/lib/task-validation').WeddingTask[]
+    members: import('@/lib/task-validation').TaskMember[]
+    initialNow: string
+  }
   events?: import('@/lib/event-validation').WeddingEvent[]
   wedding: WeddingSummary
   email: string
@@ -64,12 +70,18 @@ export function DashboardShell({
             {dashboardSections.map((item) => (
               <a
                 key={item.id}
-                href={item.id === 'events' ? '/app/events' : `/app#${item.id}`}
+                href={
+                  item.id === 'events' || item.id === 'tasks'
+                    ? `/app/${item.id}`
+                    : `/app#${item.id}`
+                }
                 aria-current={item.id === activePage ? 'page' : undefined}
                 className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${item.id === activePage ? 'dashboard-nav-active bg-plum' : 'text-ink hover:bg-surface-low'}`}
               >
                 <span>{item.label}</span>
-                {item.id !== 'events' && <span className="text-ink-subtle text-[10px]">Soon</span>}
+                {item.id !== 'events' && item.id !== 'tasks' && (
+                  <span className="text-ink-subtle text-[10px]">Soon</span>
+                )}
               </a>
             ))}
             <a
@@ -125,8 +137,13 @@ export function DashboardShell({
               {dashboardSections.map((section) => (
                 <a
                   key={section.id}
-                  href={section.id === 'events' ? '/app/events' : `/app#${section.id}`}
-                  className="text-ink-muted shrink-0 text-xs"
+                  href={
+                    section.id === 'events' || section.id === 'tasks'
+                      ? `/app/${section.id}`
+                      : `/app#${section.id}`
+                  }
+                  aria-current={section.id === activePage ? 'page' : undefined}
+                  className={`shrink-0 text-xs ${section.id === activePage ? 'text-plum font-semibold' : 'text-ink-muted'}`}
                 >
                   {section.label}
                 </a>
@@ -148,6 +165,7 @@ export function DashboardShell({
                 members={members}
                 timing={timing}
                 events={events}
+                {...(taskData ? { taskData } : {})}
               />
             )}
           </main>

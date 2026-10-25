@@ -1,3 +1,4 @@
+import { taskWorkspace } from '@/lib/tasks/service'
 import { listEvents } from '@/lib/events/service'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
@@ -12,13 +13,19 @@ export default async function AppPage() {
   if (!session?.user?.id) redirect('/sign-in')
   const wedding = await currentWedding(session.user.id)
   if (!wedding) redirect('/onboarding')
-  const [team, events] = await Promise.all([
+  const [team, events, taskData] = await Promise.all([
     memberOverview(session.user.id),
     listEvents(session.user.id),
+    taskWorkspace(session.user.id),
   ])
   return (
     <DashboardShell
       events={events}
+      taskData={{
+        tasks: taskData.tasks,
+        members: taskData.members,
+        initialNow: new Date().toISOString(),
+      }}
       wedding={wedding}
       email={session.user.email || ''}
       name={session.user.name || null}

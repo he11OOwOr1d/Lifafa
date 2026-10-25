@@ -13,6 +13,7 @@ describe('DashboardOverview', () => {
   it('shows the saved wedding and real team without sample activity or metrics', () => {
     render(
       <DashboardOverview
+        taskData={{ tasks: [], members: [], initialNow: '2027-01-01T00:00:00Z' }}
         wedding={wedding}
         email="asha@example.com"
         name="Asha"
@@ -23,7 +24,7 @@ describe('DashboardOverview', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(wedding.title)
     expect(screen.getByText('Organiser · You')).toBeInTheDocument()
     expect(screen.getByText('City to be decided')).toBeInTheDocument()
-    expect(screen.getAllByText('Coming soon')).toHaveLength(5)
+    expect(screen.getAllByText('Coming soon')).toHaveLength(4)
     expect(
       screen.queryByText(/142|₹18,00,000|Rajmahal|Shagun Secured|Priya Sharma|Design preview/),
     ).toBeNull()
