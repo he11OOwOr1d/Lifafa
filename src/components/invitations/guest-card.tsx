@@ -1,5 +1,6 @@
 'use client'
 /* eslint-disable @next/next/no-img-element -- Bounded, server-sanitized inline cover images have no public asset URL. */
+import { BuffetDisclosure } from '@/components/buffet/menu-display'
 import { eventDateLabel } from '@/lib/event-validation'
 import type { GuestInvitation } from '@/lib/invitation-validation'
 export function GuestCard({
@@ -111,6 +112,7 @@ export function GuestCard({
                       Open map ↗
                     </a>
                   )}
+                  {event.buffet && <BuffetDisclosure menu={event.buffet} />}
                   {event.dressCode && (
                     <p className="mt-4 text-xs break-words">Dress code: {event.dressCode}</p>
                   )}

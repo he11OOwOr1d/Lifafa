@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { BuffetPanel } from '@/components/buffet/buffet-panel'
+import { MenuSections } from '@/components/buffet/menu-display'
 import { useRouter } from 'next/navigation'
 import {
   eventDateLabel,
@@ -88,7 +90,15 @@ function Modal({
     </dialog>
   )
 }
-function Details({ event, timeZone }: { event: WeddingEvent; timeZone: string }) {
+function Details({
+  event,
+  timeZone,
+  onMenu,
+}: {
+  event: WeddingEvent
+  timeZone: string
+  onMenu: () => void
+}) {
   return (
     <div className="space-y-6 p-5 sm:p-7">
       <Badge state={event.state} />
@@ -119,6 +129,19 @@ function Details({ event, timeZone }: { event: WeddingEvent; timeZone: string })
           Open map ↗
         </a>
       )}
+      <section className="border-border space-y-4 rounded-xl border p-4">
+        <h3 className="display text-plum text-2xl">Buffet menu</h3>
+        {event.buffet ? (
+          <MenuSections menu={event.buffet} />
+        ) : (
+          <p className="text-ink-muted text-sm">
+            Give your guests a glimpse of what’s being served. Adding a menu is optional.
+          </p>
+        )}
+        <button className="btn-secondary" onClick={onMenu}>
+          {event.buffet ? 'View buffet menu' : 'Open buffet menu'}
+        </button>
+      </section>
       <div>
         <h3 className="display text-plum text-xl">Ceremony notes</h3>
         <p className="text-ink-muted mt-3 text-sm break-words whitespace-pre-wrap">
@@ -131,11 +154,18 @@ function Details({ event, timeZone }: { event: WeddingEvent; timeZone: string })
 export function EventsWorkspace({
   events,
   timeZone,
+  readOnly = false,
 }: {
+  readOnly?: boolean
   events: WeddingEvent[]
   timeZone: string
 }) {
   const router = useRouter()
+  const [menuEventId, setMenuEventId] = useState<string | null>(null)
+  function openMenu(event: WeddingEvent) {
+    setPanel(null)
+    setMenuEventId(event.id)
+  }
   const [filter, setFilter] = useState<'ALL' | EventState>('ALL')
   const [panel, setPanel] = useState<'create' | 'edit' | 'details' | 'cancel' | null>(null)
   const [selected, setSelected] = useState<WeddingEvent | null>(null)
@@ -239,13 +269,20 @@ export function EventsWorkspace({
             Plan every celebration, from the first ceremony to the final farewell.
           </p>
         </div>
-        <button className="btn-primary" onClick={() => open('create')}>
-          ＋ Add event
-        </button>
+        {!readOnly && (
+          <button className="btn-primary" onClick={() => open('create')}>
+            ＋ Add event
+          </button>
+        )}
       </div>
       <p className="text-ink-subtle mb-5 text-xs">
         Time zone: {timeZone} · Events appear in the order they were added.
       </p>
+      {readOnly && (
+        <p className="bg-surface-low mb-5 rounded-lg p-4 text-sm">
+          This wedding is archived. Events and buffet menus are read-only.
+        </p>
+      )}
       {notice && (
         <p role="status" className="bg-teal-soft text-teal mb-5 rounded-lg p-4 text-sm">
           {notice}
@@ -288,9 +325,11 @@ export function EventsWorkspace({
           <p className="text-ink-muted mx-auto mt-4 max-w-lg text-sm leading-relaxed">
             Add your Haldi, Mehendi, wedding ceremony, or any celebration you’re planning.
           </p>
-          <button className="btn-primary mt-7" onClick={() => open('create')}>
-            ＋ Add your first event
-          </button>
+          {!readOnly && (
+            <button className="btn-primary mt-7" onClick={() => open('create')}>
+              ＋ Add your first event
+            </button>
+          )}
         </section>
       ) : !visible.length ? (
         <div className="card p-10 text-center">
@@ -355,7 +394,10 @@ export function EventsWorkspace({
                   <button className="btn-secondary text-sm" onClick={() => open('details', event)}>
                     View details<span className="sr-only"> for {event.name}</span>
                   </button>
-                  {event.state !== 'CANCELLED' && (
+                  <button className="btn-secondary text-sm" onClick={() => openMenu(event)}>
+                    Buffet menu<span className="sr-only"> for {event.name}</span>
+                  </button>
+                  {!readOnly && event.state !== 'CANCELLED' && (
                     <>
                       <button className="btn-secondary text-sm" onClick={() => open('edit', event)}>
                         Edit<span className="sr-only"> {event.name}</span>
@@ -373,6 +415,16 @@ export function EventsWorkspace({
             </article>
           ))}
         </div>
+      )}
+      {menuEventId && (
+        <BuffetPanel
+          key={menuEventId}
+          eventId={menuEventId}
+          onClose={() => {
+            setMenuEventId(null)
+            router.refresh()
+          }}
+        />
       )}
       {panel && (
         <Modal
@@ -507,12 +559,12 @@ export function EventsWorkspace({
             </form>
           ) : panel === 'details' && selected ? (
             <>
-              <Details event={selected} timeZone={timeZone} />
+              <Details event={selected} timeZone={timeZone} onMenu={() => openMenu(selected)} />
               <div className="event-actions">
                 <button className="btn-secondary" onClick={close}>
                   Done
                 </button>
-                {selected.state !== 'CANCELLED' && (
+                {!readOnly && selected.state !== 'CANCELLED' && (
                   <>
                     <button className="btn-secondary" onClick={() => open('cancel', selected)}>
                       Cancel event

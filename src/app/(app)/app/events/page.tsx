@@ -10,11 +10,13 @@ export const metadata = { title: 'Wedding events' }
 export default async function EventsPage() {
   const session = await auth()
   if (!session?.user?.id) redirect('/sign-in')
-  const wedding = await currentWedding(session.user.id)
+  const wedding = await currentWedding(session.user.id, true)
   if (!wedding) redirect('/onboarding')
   const [team, events] = await Promise.all([
-    memberOverview(session.user.id),
-    listEvents(session.user.id),
+    wedding.lifecycle === 'ARCHIVED'
+      ? Promise.resolve({ members: [] })
+      : memberOverview(session.user.id),
+    listEvents(session.user.id, true),
   ])
   return (
     <DashboardShell
@@ -25,7 +27,11 @@ export default async function EventsPage() {
       members={team.members}
       timing={weddingCountdown(wedding.weddingDate, wedding.timeZone)}
     >
-      <EventsWorkspace events={events} timeZone={wedding.timeZone || 'Asia/Kolkata'} />
+      <EventsWorkspace
+        events={events}
+        timeZone={wedding.timeZone || 'Asia/Kolkata'}
+        readOnly={wedding.lifecycle === 'ARCHIVED'}
+      />
     </DashboardShell>
   )
 }

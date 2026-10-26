@@ -2,6 +2,7 @@ import { ObjectId } from 'mongodb'
 import clientPromise from '@/lib/mongodb'
 
 export type WeddingSummary = {
+  lifecycle?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED'
   role?: 'ADMIN' | 'ORGANISER'
   timeZone?: string
   title: string
@@ -18,6 +19,9 @@ export async function weddingDatabase() {
   indexes ??= Promise.all([
     db
       .collection('rsvpMutationReceipts')
+      .createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }),
+    db
+      .collection('buffetMutationReceipts')
       .createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }),
     db.collection('capabilityTokens').createIndex({ tokenHash: 1 }, { unique: true }),
     db
@@ -73,25 +77,22 @@ export async function currentWedding(
 ): Promise<WeddingSummary | null> {
   if (!ObjectId.isValid(userId)) return null
   const { db } = await weddingDatabase()
-  const membership = await db
-    .collection('weddingMemberships')
-    .findOne(
-      {
-        userId: new ObjectId(userId),
-        status: 'ACTIVE',
-        ...(includeArchived ? {} : { occupiesActiveSlot: true }),
-      },
-      { sort: { occupiesActiveSlot: -1, createdAt: -1 } },
-    )
+  const membership = await db.collection('weddingMemberships').findOne(
+    {
+      userId: new ObjectId(userId),
+      status: 'ACTIVE',
+      ...(includeArchived ? {} : { occupiesActiveSlot: true }),
+    },
+    { sort: { occupiesActiveSlot: -1, createdAt: -1 } },
+  )
   if (!membership) return null
-  const wedding = await db
-    .collection('weddings')
-    .findOne({
-      _id: membership['weddingId'],
-      lifecycle: { $in: includeArchived ? ['DRAFT', 'ACTIVE', 'ARCHIVED'] : ['DRAFT', 'ACTIVE'] },
-    })
+  const wedding = await db.collection('weddings').findOne({
+    _id: membership['weddingId'],
+    lifecycle: { $in: includeArchived ? ['DRAFT', 'ACTIVE', 'ARCHIVED'] : ['DRAFT', 'ACTIVE'] },
+  })
   if (!wedding) return null
   return {
+    lifecycle: wedding['lifecycle'],
     role: membership['role'],
     timeZone: wedding['timeZone'] || 'Asia/Kolkata',
     title: wedding['title'],

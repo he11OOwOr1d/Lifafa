@@ -19,6 +19,7 @@ export const defaultInvitation: InvitationInput = {
   contactPhone: '',
 }
 export type GuestEvent = {
+  buffet?: import('./buffet-validation').GuestBuffet
   name: string
   description: string
   date: string

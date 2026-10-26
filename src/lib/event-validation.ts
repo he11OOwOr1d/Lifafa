@@ -14,6 +14,7 @@ export type WeddingEvent = EventInput & {
   id: string
   state: EventState
   version: number
+  buffet?: import('./buffet-validation').GuestBuffet
   position: number
   startAt: string | null
   endAt: string | null

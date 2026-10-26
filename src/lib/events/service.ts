@@ -1,4 +1,5 @@
 import { ObjectId, type ClientSession, type Db, type Document } from 'mongodb'
+import { guestBuffet } from '@/lib/buffet-validation'
 import { weddingDatabase } from '@/lib/weddings'
 import {
   EventError,
@@ -7,30 +8,39 @@ import {
   type WeddingEvent,
 } from '@/lib/event-validation'
 
-async function context(db: Db, userId: string, session?: ClientSession) {
+async function context(db: Db, userId: string, session?: ClientSession, includeArchived = false) {
   if (!ObjectId.isValid(userId)) throw new EventError('Sign in required.', 401)
   const member = await db.collection('weddingMemberships').findOne(
     {
       userId: new ObjectId(userId),
       status: 'ACTIVE',
-      occupiesActiveSlot: true,
+      ...(includeArchived ? {} : { occupiesActiveSlot: true }),
       role: { $in: ['ADMIN', 'ORGANISER'] },
+    },
+    { ...(session ? { session } : {}), sort: { occupiesActiveSlot: -1, createdAt: -1 } },
+  )
+  if (!member) throw new EventError('Active wedding membership required.', 403)
+  const wedding = await db.collection('weddings').findOne(
+    {
+      _id: member['weddingId'],
+      lifecycle: { $in: includeArchived ? ['DRAFT', 'ACTIVE', 'ARCHIVED'] : ['DRAFT', 'ACTIVE'] },
     },
     session ? { session } : {},
   )
-  if (!member) throw new EventError('Active wedding membership required.', 403)
-  const wedding = await db
-    .collection('weddings')
-    .findOne(
-      { _id: member['weddingId'], lifecycle: { $in: ['DRAFT', 'ACTIVE'] } },
-      session ? { session } : {},
-    )
-  if (!wedding) throw new EventError('This wedding is unavailable or read-only.', 403)
+  if (
+    !wedding ||
+    (includeArchived &&
+      wedding['lifecycle'] !== 'ARCHIVED' &&
+      member['occupiesActiveSlot'] === false)
+  )
+    throw new EventError('This wedding is unavailable or read-only.', 403)
   return { member, wedding }
 }
 function serialize(e: Document): WeddingEvent {
+  const buffet = guestBuffet(e['buffet'])
   return {
     id: e['_id'].toHexString(),
+    ...(buffet ? { buffet } : {}),
     name: e['name'],
     description: e['description'],
     dressCode: e['dressCode'],
@@ -47,9 +57,9 @@ function serialize(e: Document): WeddingEvent {
     endAt: e['endAt']?.toISOString() ?? null,
   }
 }
-export async function listEvents(userId: string) {
+export async function listEvents(userId: string, includeArchived = false) {
   const { db } = await weddingDatabase()
-  const { wedding } = await context(db, userId)
+  const { wedding } = await context(db, userId, undefined, includeArchived)
   const events = await db
     .collection('events')
     .find({ weddingId: wedding._id })

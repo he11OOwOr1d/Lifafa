@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { ObjectId, type Db, type ClientSession, type Document } from 'mongodb'
 import { validateWedding } from '@/lib/wedding-validation'
+import { guestBuffet } from '@/lib/buffet-validation'
 import { weddingDatabase } from '@/lib/weddings'
 import {
   defaultInvitation,
@@ -46,7 +47,9 @@ async function lock(db: Db, member: Document, wedding: Document, session: Client
     .updateOne({ _id: wedding['_id'] }, { $inc: { invitationWriteFence: 1 } }, { session })
 }
 function guestEvent(e: Document): GuestEvent {
+  const buffet = guestBuffet(e['buffet'])
   return {
+    ...(buffet ? { buffet } : {}),
     name: e['name'],
     description: e['description'] || '',
     date: e['date'] || '',
