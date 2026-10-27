@@ -21,7 +21,7 @@ export function DashboardShell({
   invitationSummary,
 }: {
   children?: React.ReactNode
-  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget' | 'families' | 'invitation'
+  activePage?: 'dashboard' | 'events' | 'tasks' | 'budget' | 'families' | 'invitation' | 'photos'
   invitationSummary?: {
     published: boolean
     readiness: import('@/lib/invitation-validation').Readiness
@@ -79,26 +79,11 @@ export function DashboardShell({
             {dashboardSections.map((item) => (
               <a
                 key={item.id}
-                href={
-                  item.id === 'events' ||
-                  item.id === 'tasks' ||
-                  item.id === 'budget' ||
-                  item.id === 'families' ||
-                  item.id === 'invitation'
-                    ? `/app/${item.id}`
-                    : `/app#${item.id}`
-                }
+                href={`/app/${item.id}`}
                 aria-current={item.id === activePage ? 'page' : undefined}
                 className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${item.id === activePage ? 'dashboard-nav-active bg-plum' : 'text-ink hover:bg-surface-low'}`}
               >
                 <span>{item.label}</span>
-                {item.id !== 'events' &&
-                  item.id !== 'tasks' &&
-                  item.id !== 'budget' &&
-                  item.id !== 'families' &&
-                  item.id !== 'invitation' && (
-                    <span className="text-ink-subtle text-[10px]">Soon</span>
-                  )}
               </a>
             ))}
             <a
@@ -154,15 +139,7 @@ export function DashboardShell({
               {dashboardSections.map((section) => (
                 <a
                   key={section.id}
-                  href={
-                    section.id === 'events' ||
-                    section.id === 'tasks' ||
-                    section.id === 'budget' ||
-                    section.id === 'families' ||
-                    section.id === 'invitation'
-                      ? `/app/${section.id}`
-                      : `/app#${section.id}`
-                  }
+                  href={`/app/${section.id}`}
                   aria-current={section.id === activePage ? 'page' : undefined}
                   className={`shrink-0 text-xs ${section.id === activePage ? 'text-plum font-semibold' : 'text-ink-muted'}`}
                 >

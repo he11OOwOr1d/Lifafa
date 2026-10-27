@@ -65,6 +65,19 @@ export function GuestCard({
               Family RSVP ↓
             </button>
           )}
+          {showRsvp && !preview && (
+            <button
+              type="button"
+              className="btn-secondary mt-3 ml-2"
+              onClick={() =>
+                document
+                  .getElementById('wedding-gallery')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+            >
+              Photos & memories ↓
+            </button>
+          )}
         </header>
         <section className="mt-10" aria-label="Your celebrations">
           <h2 className="display mb-5 text-center text-2xl">Your celebrations</h2>

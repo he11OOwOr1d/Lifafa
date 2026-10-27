@@ -31,7 +31,11 @@ describe('DashboardOverview', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(wedding.title)
     expect(screen.getByText('Organiser · You')).toBeInTheDocument()
     expect(screen.getByText('City to be decided')).toBeInTheDocument()
-    expect(screen.getAllByText('Coming soon')).toHaveLength(1)
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Manage photo albums →' })).toHaveAttribute(
+      'href',
+      '/app/photos',
+    )
     expect(
       screen.queryByText(/142|₹18,00,000|Rajmahal|Shagun Secured|Priya Sharma|Design preview/),
     ).toBeNull()

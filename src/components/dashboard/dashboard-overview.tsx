@@ -184,13 +184,18 @@ export function DashboardOverview({
                   {section.label}
                 </h2>
                 <span className="bg-surface-low text-ink-muted rounded-full px-3 py-1 text-xs">
-                  Coming soon
+                  {section.id === 'photos' ? 'Available' : 'Coming soon'}
                 </span>
               </div>
               <div className="bg-surface-low rounded-lg p-5">
                 <h3 className="display text-plum text-2xl">{section.title}</h3>
                 <p className="text-ink-muted mt-3 text-sm leading-relaxed">{section.copy}</p>
                 <p className="text-ink-subtle mt-4 text-xs">{section.detail}</p>
+                {section.id === 'photos' && (
+                  <Link className="btn-secondary mt-5 inline-flex" href="/app/photos">
+                    Manage photo albums →
+                  </Link>
+                )}
               </div>
             </section>
           ))}

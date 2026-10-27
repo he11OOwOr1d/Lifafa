@@ -74,6 +74,6 @@ export const dashboardSections = [
     label: 'Photos',
     title: 'Make space for the memories',
     copy: 'Collect and share photographs from your celebrations with the people who matter.',
-    detail: 'Photo albums are not available yet.',
+    detail: 'Create albums and share separate private viewing and upload links.',
   },
 ] as const

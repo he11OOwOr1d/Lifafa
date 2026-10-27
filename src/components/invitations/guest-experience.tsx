@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { InvitationAlbums } from '@/components/media/guest-media'
 import { GuestRsvpPanel } from '@/components/rsvp/guest-rsvp'
 import { GuestCard } from './guest-card'
 import type { GuestInvitation } from '@/lib/invitation-validation'
@@ -79,6 +80,7 @@ function GuestViewer({ token }: { token: string }) {
               contactPhone={data.contactPhone}
               onUnavailable={unavailable}
             />
+            <InvitationAlbums token={token} />
           </>
         ) : (
           <section className="card p-8 text-center sm:p-12">
